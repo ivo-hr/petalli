@@ -91,6 +91,12 @@ const EMOJI: Record<MascotKind, string> = {
   dragonfly: '🌿',
   hedgehog: '🦔',
   shellduck: '🦆',
+  giraffe: '🦒',
+  elephant: '🐘',
+  koala: '🐨',
+  cat: '🐱',
+  dog: '🐶',
+  sloth: '🦥',
 };
 
 export interface NotificationContent {

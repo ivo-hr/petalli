@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addDays, todayIso } from '../domain/dates';
@@ -121,24 +121,62 @@ describe('App', () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(await screen.findByRole('button', { name: 'Ocean' }));
-    // Accessories live in one dropdown; the animal and colour stay outside it.
-    await user.click(screen.getByText('Accessories'));
+    // The friend type and the head, face and neck items are slot wheels.
+    await user.click(screen.getByRole('button', { name: 'Hedgehog' }));
     await user.click(screen.getByRole('button', { name: 'Flower crown' }));
     await user.click(screen.getByRole('button', { name: 'Round glasses' }));
-    await user.click(screen.getByRole('button', { name: 'Scarf' }));
-    await user.click(screen.getByRole('button', { name: 'Hedgehog' }));
+    await user.click(screen.getByRole('button', { name: 'Football shirt' }));
     await user.type(screen.getByLabelText('Name'), 'Lola');
+    // Body and accessory colours are dropdowns.
+    await user.click(screen.getByRole('button', { name: /Accessory colour/ }));
+    await user.click(screen.getByRole('option', { name: 'Red & white stripes' }));
+    await user.click(screen.getByRole('button', { name: /^Colour/ }));
+    await user.click(screen.getByRole('option', { name: 'Purple' }));
     await waitFor(async () =>
       expect(await repo.getPrefs()).toMatchObject({
         palette: 'ocean',
-        phaseColors: { follicular: '#9ad4e6' },
-        mascot: { kind: 'hedgehog', headwear: 'crown', face: 'glasses', neck: 'scarf', name: 'Lola' },
+        phaseColors: { follicular: '#7ccfe2' },
+        mascot: {
+          kind: 'hedgehog',
+          headwear: 'crown',
+          face: 'glasses',
+          neck: 'jersey',
+          accent: 'redWhiteStripes',
+          tint: '#b49af0',
+          name: 'Lola',
+        },
       }),
     );
     // One face item at a time: the monocle replaces the glasses.
     await user.click(screen.getByRole('button', { name: 'Monocle' }));
     await waitFor(async () => expect((await repo.getPrefs())?.mascot.face).toBe('monocle'));
-    expect(await screen.findByText('Flower crown · Monocle · Scarf')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('worn-face')).toHaveTextContent('Monocle'));
+    expect(screen.getByRole('button', { name: 'Monocle' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('custom palette: starts from the colours in use and edits each phase', async () => {
+    await repo.savePrefs({ onboarded: true, locale: 'en' });
+    window.history.replaceState(null, '', '/settings');
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Sunset' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Sunset' })).toHaveAttribute('aria-pressed', 'true'));
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await waitFor(async () =>
+      expect(await repo.getPrefs()).toMatchObject({ palette: 'custom', customPalette: { ovulation: '#ff9142' } }),
+    );
+    const editor = await screen.findByTestId('custom-palette');
+    const period = within(editor).getByLabelText('Period');
+    fireEvent.change(period, { target: { value: '#123456' } });
+    await waitFor(async () => {
+      const p = await repo.getPrefs();
+      expect(p?.customPalette?.menstruation).toBe('#123456');
+      expect(p?.phaseColors.menstruation).toBe('#123456');
+    });
+    // Switching away keeps the custom colours for later.
+    await user.click(screen.getByRole('button', { name: 'Garden' }));
+    await waitFor(async () => expect((await repo.getPrefs())?.customPalette?.menstruation).toBe('#123456'));
+    await waitFor(() => expect(screen.queryByTestId('custom-palette')).toBeNull());
   });
 
   it('shows looks saved before face and neck items with their old glasses and scarf', async () => {
@@ -146,8 +184,8 @@ describe('App', () => {
     window.history.replaceState(null, '', '/settings');
     const user = userEvent.setup();
     render(<App />);
-    expect(await screen.findByText('Round glasses · Scarf')).toBeInTheDocument();
-    await user.click(screen.getByText('Accessories'));
+    expect(await screen.findByTestId('worn-face')).toHaveTextContent('Round glasses');
+    expect(screen.getByTestId('worn-neck')).toHaveTextContent('Scarf');
     expect(screen.getByRole('button', { name: 'Round glasses' })).toHaveAttribute('aria-pressed', 'true');
     // Picking a new item drops the old flag, so it can't come back later.
     await user.click(screen.getByRole('button', { name: 'Aviators' }));

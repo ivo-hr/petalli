@@ -234,6 +234,42 @@ export const greetingsEn: GreetingBank = {
       '{name} is paddling in a tiny puddle 💦',
       '{name} quacked a very small hello 👋',
     ],
+    giraffe: [
+      '{name} can see the whole garden from up here 🦒',
+      '{name} nibbled the very top leaf, just one 🌿',
+      '{name} bent all the way down to say hi 👋',
+      '{name} is counting their spots: lots! ✨',
+    ],
+    elephant: [
+      '{name} remembered to say hello (elephants never forget) 🐘',
+      '{name} gave the flower a gentle sprinkle with their trunk 💦',
+      '{name} is flapping their ears like a fan 🌬️',
+      '{name} trumpeted a very tiny toot 🎺',
+    ],
+    koala: [
+      '{name} is hugging the stem like a eucalyptus branch 🐨',
+      '{name} just woke up from nap number five 😴',
+      '{name} says the leaves smell lovely today 🌿',
+      '{name} is extra fluffy this morning ☁️',
+    ],
+    cat: [
+      '{name} curled up in a sunny patch of petals ☀️',
+      '{name} is purring very quietly 🐱',
+      '{name} knocked a dewdrop off a leaf, on purpose 💧',
+      '{name} did a big stretch and a tiny yawn 😺',
+    ],
+    dog: [
+      '{name} is wagging their whole body 🐶',
+      '{name} brought you a stick. It is a petal 🌸',
+      '{name} sat down very nicely and waits for a pat 🐾',
+      '{name} sniffed every flower and approves of yours 💗',
+    ],
+    sloth: [
+      '{name} is saying hello… very… slowly 🦥',
+      '{name} has been hanging out here all day 🌿',
+      '{name} thinks there is no rush, ever 💤',
+      '{name} gave you the slowest, warmest hug 🤗',
+    ],
   },
   outfit: {
     bow: [
@@ -415,6 +451,21 @@ export const greetingsEn: GreetingBank = {
       '{name} is snuggled into their knitted cowl 🧶',
       '{name} says the cowl is like a tiny hug 🤗',
       '{name} knitted the cowl one stitch at a time 🧶',
+    ],
+    jersey: [
+      '{name} is wearing their football shirt with pride ⚽',
+      '{name} says it is a home game today 🏟️',
+      '{name} practised a tiny celebration dance ⚽',
+    ],
+    footballScarf: [
+      '{name} is waving their football scarf high 🧣',
+      '{name} sang the whole chant, quietly ⚽',
+      '{name} wraps the scarf twice for good luck 🧣',
+    ],
+    facePaint: [
+      '{name} painted their cheeks for the big match 🎨',
+      '{name} is ready to cheer, cheeks and all ⚽',
+      '{name} checked the face paint in a dewdrop 💧',
     ],
   },
   weekend: [

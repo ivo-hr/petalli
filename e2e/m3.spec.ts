@@ -44,6 +44,8 @@ test('full day sheet, quick log and export', async ({ page }, info) => {
   await expect(page.getByRole('dialog')).toContainText('Long walk');
 
   await page.getByRole('link', { name: 'Settings' }).click();
+  // Export lives in the "Sync, reminders & data" group, closed by default.
+  await page.getByRole('button', { name: /Sync, reminders & data/ }).click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download spreadsheet (CSV)' }).click(),

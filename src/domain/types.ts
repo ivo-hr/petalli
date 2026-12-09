@@ -131,6 +131,12 @@ export const MASCOT_KINDS = [
   'dragonfly',
   'hedgehog',
   'shellduck',
+  'giraffe',
+  'elephant',
+  'koala',
+  'cat',
+  'dog',
+  'sloth',
 ] as const;
 export type MascotKind = (typeof MASCOT_KINDS)[number];
 
@@ -166,6 +172,7 @@ export const FACEWEAR = [
   'moustache',
   'blush',
   'bandana',
+  'facePaint',
 ] as const;
 export type Facewear = (typeof FACEWEAR)[number];
 
@@ -182,6 +189,8 @@ export const NECKWEAR = [
   'camera',
   'cape',
   'cowl',
+  'jersey',
+  'footballScarf',
 ] as const;
 export type Neckwear = (typeof NECKWEAR)[number];
 
@@ -200,7 +209,37 @@ export interface MascotLook {
   scarf?: boolean;
   /** Custom name; undefined = localized species name. */
   name?: string;
+  /**
+   * One colour for every accessory that makes sense recoloured; undefined =
+   * each item's own colours. The football items draw it as a kit.
+   */
+  accent?: AccessoryColour;
 }
+
+/**
+ * Accessory colours. The two-tone ones double as football kits on the jersey,
+ * football scarf and face paint (no names or crests, just the colours).
+ */
+export const ACCESSORY_COLOURS = [
+  'whiteGold',
+  'redWhiteStripes',
+  'greenWhiteStripes',
+  'redYellow',
+  'blackRed',
+  'redWhite',
+  'blaugrana',
+  'blackWhiteStripes',
+  'skyWhiteStripes',
+  'yellowGreen',
+  'pink',
+  'lilac',
+  'sky',
+  'mint',
+  'sunny',
+] as const;
+export type AccessoryColour = (typeof ACCESSORY_COLOURS)[number];
+export const isAccessoryColour = (v: unknown): v is AccessoryColour =>
+  typeof v === 'string' && (ACCESSORY_COLOURS as readonly string[]).includes(v);
 
 /** The face item, including looks saved before `face` existed (glasses/sunglasses flags). */
 export function faceOf(look: MascotLook): Facewear | undefined {
@@ -217,7 +256,10 @@ export function neckOf(look: MascotLook): Neckwear | undefined {
 
 // 'floue' is the stored id of the default palette (shown as "Petalli"); kept for saved preferences.
 export const PALETTE_IDS = ['floue', 'garden', 'sunset', 'ocean', 'meadow', 'sakura', 'aforne', 'contrast'] as const;
-export type PaletteId = (typeof PALETTE_IDS)[number];
+/** A curated palette, or 'custom' (the user's own colours, kept in Preferences.customPalette). */
+export type PaletteId = (typeof PALETTE_IDS)[number] | 'custom';
+/** Phases a palette paints (late included, so a custom palette can set it too). */
+export const PALETTE_PHASES: readonly PhaseKey[] = ['menstruation', 'follicular', 'ovulation', 'luteal', 'late'];
 
 export interface Preferences {
   id: 'prefs';
@@ -228,6 +270,8 @@ export interface Preferences {
   /** Chosen preset; phaseColors mirrors it so rendering never needs a lookup. */
   palette?: PaletteId;
   phaseColors: Record<PhaseKey, string>;
+  /** The user's own palette; kept even while a curated one is chosen. */
+  customPalette?: Record<PhaseKey, string>;
   reducedMotion: 'system' | 'on' | 'off';
   /** Colour theme; undefined = follow the system. */
   theme?: 'system' | 'light' | 'dark';
@@ -246,12 +290,15 @@ export interface Preferences {
 }
 
 /** Curated palettes. Every phase gets an equally gentle colour — none is "good" or "bad". */
-export const PALETTES: Record<PaletteId, Record<PhaseKey, string>> = {
+export const PALETTES: Record<(typeof PALETTE_IDS)[number], Record<PhaseKey, string>> = {
   /** Taken from the logo's balloon petals. */
   floue: { menstruation: '#f792b8', follicular: '#9fdcae', ovulation: '#fcc08f', luteal: '#b4b6f5', late: '#dfe3ea' },
-  garden: { menstruation: '#f4a6bd', follicular: '#a8dcb0', ovulation: '#ffc39a', luteal: '#c9b8ec', late: '#dfe3ea' },
-  sunset: { menstruation: '#f6a0a0', follicular: '#ffe08a', ovulation: '#ffb27a', luteal: '#e7a6d2', late: '#e6e0dc' },
-  ocean: { menstruation: '#f5a9b8', follicular: '#9ad4e6', ovulation: '#fcd38d', luteal: '#a9b6f0', late: '#dde4ea' },
+  /** A cottage garden: deeper rose, leafy green, sunflower, lavender. */
+  garden: { menstruation: '#e9849c', follicular: '#8ec97c', ovulation: '#f6c94e', luteal: '#a88ad8', late: '#e4e1d6' },
+  /** Dusk: coral, golden hour, orange sun, plum sky. */
+  sunset: { menstruation: '#f2786a', follicular: '#ffc55a', ovulation: '#ff9142', luteal: '#c98ac4', late: '#ecdcd0' },
+  /** Reef: light coral, lagoon aqua, sand, deep-sea blue. */
+  ocean: { menstruation: '#f7a090', follicular: '#7ccfe2', ovulation: '#f5d79a', luteal: '#6f98e6', late: '#d9e4ee' },
   meadow: { menstruation: '#eb9fb0', follicular: '#c4e38f', ovulation: '#f9d272', luteal: '#b9a3e3', late: '#e2e4dc' },
   /** Cherry blossom: all pinks, told apart by depth and hue (rose, blossom, coral, mauve). */
   sakura: { menstruation: '#e5789c', follicular: '#f9c9d8', ovulation: '#f6a597', luteal: '#d3a0d4', late: '#eee2e7' },
@@ -263,3 +310,19 @@ export const PALETTES: Record<PaletteId, Record<PhaseKey, string>> = {
 export const DEFAULT_PHASE_COLORS: Record<PhaseKey, string> = PALETTES.floue;
 
 export const MASCOT_TINTS = ['#e8505b', '#f49ac1', '#8fb8ff', '#b49af0', '#ffd25e', '#7fd1a7', '#ffa36c'] as const;
+/** Translation key suffix for each body colour (settings.tint.<name>). */
+export const MASCOT_TINT_NAMES: Record<(typeof MASCOT_TINTS)[number], string> = {
+  '#e8505b': 'red',
+  '#f49ac1': 'pink',
+  '#8fb8ff': 'blue',
+  '#b49af0': 'purple',
+  '#ffd25e': 'yellow',
+  '#7fd1a7': 'green',
+  '#ffa36c': 'orange',
+};
+
+/** The colours a palette id stands for (custom falls back to the default until it's set). */
+export function paletteColors(id: PaletteId, custom?: Record<PhaseKey, string>): Record<PhaseKey, string> {
+  if (id === 'custom') return { ...(custom ?? DEFAULT_PHASE_COLORS) };
+  return { ...(PALETTES[id] ?? DEFAULT_PHASE_COLORS) };
+}

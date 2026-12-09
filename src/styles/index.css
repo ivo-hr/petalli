@@ -286,6 +286,16 @@ body::before {
 .anim-petal { animation: petal-in 0.5s cubic-bezier(.2,.8,.3,1.2) both; transform-box: fill-box; transform-origin: center; }
 .anim-today { animation: today-pulse 2.2s ease-in-out infinite; }
 .mascot-move { transition: transform 1.2s cubic-bezier(.45,.05,.3,1); }
+/* Previews (accessory wheels): no idle motion or blinking. */
+.m-still, .m-still * { animation: none !important; }
+/* Slot wheels: scroll-snapped pickers with the centred item selected. */
+.wheel { scrollbar-width: none; overscroll-behavior: contain; }
+.wheel::-webkit-scrollbar { display: none; }
+.wheel-x { mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+input[type='color']::-webkit-color-swatch-wrapper { padding: 0; }
+input[type='color']::-webkit-color-swatch { border: none; border-radius: 9999px; }
+input[type='color']::-moz-color-swatch { border: none; border-radius: 9999px; }
+.wheel-y { mask-image: linear-gradient(180deg, transparent, #000 26%, #000 74%, transparent); }
 
 /* Reduced motion: system preference OR in-app setting (data-motion="reduce"). */
 @media (prefers-reduced-motion: reduce) {

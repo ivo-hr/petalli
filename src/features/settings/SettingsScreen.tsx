@@ -1,15 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type ReactNode } from 'react';
 import {
-  FACEWEAR,
-  HEADWEAR,
-  NECKWEAR,
-  faceOf,
-  neckOf,
-  MASCOT_KINDS,
-  MASCOT_TINTS,
   PALETTE_IDS,
+  PALETTE_PHASES,
   PALETTES,
+  paletteColors,
   type Locale,
   type MascotLook,
   type PhaseKey,
@@ -19,6 +14,7 @@ import { repo } from '../../db/repositories';
 import { useI18n } from '../../i18n/i18n';
 import { Chip, GlassCard } from '../../components/ui';
 import { MascotAvatar } from '../mascot/Mascot';
+import { AccessoryWheels, ColourDropdowns, KindWheel } from './FriendPickers';
 import { mascotName } from '../mascot/greeting';
 import { disconnectDevice } from '../../sync/cloud';
 import { CloudSection } from './CloudSection';
@@ -85,71 +81,32 @@ function SubLabel({ children }: { children: ReactNode }) {
   return <h3 className="mb-2 mt-4 text-xs font-bold uppercase tracking-wide text-ink-soft">{children}</h3>;
 }
 
-/**
- * Head, face and neck items in one dropdown, so the animal and colour stay
- * quick to change. Closed, it shows what the friend is wearing.
- */
-function AccessoriesPicker({ look, setLook }: { look: MascotLook; setLook: (patch: Partial<MascotLook>) => void }) {
+/** Colour pickers for the user's own palette (shown while it's chosen). */
+function CustomPaletteEditor({ prefs }: { prefs: Preferences }) {
   const { t } = useI18n();
-  const face = faceOf(look);
-  const neck = neckOf(look);
-  const worn = [
-    look.headwear && t(`headwear.${look.headwear}`),
-    face && t(`eyewear.${face}`),
-    neck && t(`neck.${neck}`),
-  ].filter(Boolean);
-  // Choosing a face or neck item also clears the flags older looks used.
-  const setFace = (f: (typeof FACEWEAR)[number] | undefined) => setLook({ face: f, glasses: undefined, sunglasses: undefined });
-  const setNeck = (n: (typeof NECKWEAR)[number] | undefined) => setLook({ neck: n, scarf: undefined });
+  const colors = prefs.customPalette ?? prefs.phaseColors;
+  const set = (phase: PhaseKey, value: string) => {
+    const next = { ...colors, [phase]: value };
+    repo.savePrefs({ customPalette: next, ...(prefs.palette === 'custom' ? { phaseColors: next } : {}) });
+  };
   return (
-    <details className="group mt-4 rounded-2xl bg-mint/40">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3">
-        <span className="min-w-0">
-          <span className="block font-bold">{t('settings.accessories')}</span>
-          <span className="block truncate text-sm text-ink-soft">{worn.length ? worn.join(' · ') : t('settings.accessoriesNone')}</span>
-        </span>
-        <span className="transition group-open:rotate-90" aria-hidden="true">
-          ›
-        </span>
-      </summary>
-      <div className="px-4 pb-4">
-        <SubLabel>{t('settings.headwear')}</SubLabel>
-        <div className="flex flex-wrap gap-2">
-          <Chip selected={!look.headwear} onClick={() => setLook({ headwear: undefined })}>
-            {t('headwear.none')}
-          </Chip>
-          {HEADWEAR.map((h) => (
-            <Chip key={h} selected={look.headwear === h} onClick={() => setLook({ headwear: h })}>
-              {t(`headwear.${h}`)}
-            </Chip>
-          ))}
-        </div>
-
-        <SubLabel>{t('settings.eyewear')}</SubLabel>
-        <div className="flex flex-wrap gap-2">
-          <Chip selected={!face} onClick={() => setFace(undefined)}>
-            {t('eyewear.none')}
-          </Chip>
-          {FACEWEAR.map((f) => (
-            <Chip key={f} selected={face === f} onClick={() => setFace(f)}>
-              {t(`eyewear.${f}`)}
-            </Chip>
-          ))}
-        </div>
-
-        <SubLabel>{t('settings.extras')}</SubLabel>
-        <div className="flex flex-wrap gap-2">
-          <Chip selected={!neck} onClick={() => setNeck(undefined)}>
-            {t('neck.none')}
-          </Chip>
-          {NECKWEAR.map((n) => (
-            <Chip key={n} selected={neck === n} onClick={() => setNeck(n)}>
-              {t(`neck.${n}`)}
-            </Chip>
-          ))}
-        </div>
+    <div className="mt-3 rounded-2xl bg-white/50 p-3" data-testid="custom-palette">
+      <h3 className="text-sm font-bold">{t('settings.customPalette')}</h3>
+      <p className="mb-2 text-xs text-ink-soft">{t('settings.customPaletteHint')}</p>
+      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        {PALETTE_PHASES.map((phase) => (
+          <label key={phase} className="flex items-center gap-3 rounded-xl px-1 py-1 text-sm font-semibold">
+            <input
+              type="color"
+              value={colors[phase]}
+              onChange={(e) => set(phase, e.target.value)}
+              className="size-9 shrink-0 cursor-pointer rounded-full border-2 border-white bg-transparent p-0 shadow-sm"
+            />
+            {t(`phase.${phase}`)}
+          </label>
+        ))}
       </div>
-    </details>
+    </div>
   );
 }
 
@@ -192,62 +149,32 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
             <NameInput look={look} onSave={(name) => setLook({ name })} />
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            {MASCOT_KINDS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={look.kind === k}
-                aria-label={t(`mascot.${k}`)}
-                onClick={() => setLook({ kind: k, tint: undefined })}
-                className={`rounded-2xl border p-1.5 transition ${
-                  look.kind === k
-                    ? 'border-leaf-deep bg-white shadow-[var(--shadow-glow)]'
-                    : 'border-white/90 bg-white/50 hover:bg-white/80'
-                }`}
-              >
-                <MascotAvatar look={{ kind: k }} size={40} />
-              </button>
-            ))}
-          </div>
+          <div className="mt-4" />
+          <KindWheel look={look} setLook={setLook} />
 
-          <SubLabel>{t('settings.mascotColour')}</SubLabel>
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t('settings.mascotColour')}>
-            <button
-              type="button"
-              aria-pressed={!look.tint}
-              aria-label={t('settings.mascotColourDefault')}
-              onClick={() => setLook({ tint: undefined })}
-              className={`flex size-9 items-center justify-center rounded-full border-2 bg-white/70 text-xs font-bold ${
-                !look.tint ? 'border-leaf-deep' : 'border-white'
-              }`}
-            >
-              ✦
-            </button>
-            {MASCOT_TINTS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={look.tint === c}
-                aria-label={c}
-                onClick={() => setLook({ tint: c })}
-                className={`size-9 rounded-full border-2 shadow-sm ${look.tint === c ? 'border-leaf-deep' : 'border-white'}`}
-                style={{ background: c }}
-              />
-            ))}
-          </div>
+          <ColourDropdowns look={look} setLook={setLook} />
 
-          <AccessoriesPicker look={look} setLook={setLook} />
+          <SubLabel>{t('settings.accessories')}</SubLabel>
+          <AccessoryWheels look={look} setLook={setLook} />
         </Section>
 
         <Section title={t('settings.colours')}>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {PALETTE_IDS.map((id) => (
+            {[...PALETTE_IDS, 'custom' as const].map((id) => (
               <button
                 key={id}
                 type="button"
                 aria-pressed={palette === id}
-                onClick={() => repo.savePrefs({ palette: id, phaseColors: { ...PALETTES[id] } })}
+                onClick={() =>
+                  id === 'custom'
+                    ? repo.savePrefs({
+                        palette: 'custom',
+                        // First time: start from the colours in use, ready to tweak.
+                        customPalette: prefs.customPalette ?? { ...prefs.phaseColors },
+                        phaseColors: paletteColors('custom', prefs.customPalette ?? prefs.phaseColors),
+                      })
+                    : repo.savePrefs({ palette: id, phaseColors: { ...PALETTES[id] } })
+                }
                 className={`flex flex-col items-start gap-2 rounded-2xl border p-3 text-left text-sm font-semibold transition ${
                   palette === id
                     ? 'border-leaf-deep bg-white shadow-[var(--shadow-glow)]'
@@ -257,7 +184,11 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
                 <span className="flex gap-1" aria-hidden="true">
                   {SWATCH_PHASES.map((p) => (
                     <svg key={p} viewBox="0 0 12 16" className="h-6 w-4.5">
-                      <path d="M 6 15 C 1 11 0.5 6 6 1 C 11.5 6 11 11 6 15 Z" fill={PALETTES[id][p]} stroke="white" />
+                      <path
+                        d="M 6 15 C 1 11 0.5 6 6 1 C 11.5 6 11 11 6 15 Z"
+                        fill={id === 'custom' ? (prefs.customPalette ?? prefs.phaseColors)[p] : PALETTES[id][p]}
+                        stroke="white"
+                      />
                     </svg>
                   ))}
                 </span>
@@ -265,6 +196,7 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
               </button>
             ))}
           </div>
+          {palette === 'custom' && <CustomPaletteEditor prefs={prefs} />}
         </Section>
 
         <Section title={t('settings.language')}>

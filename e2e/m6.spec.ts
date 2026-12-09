@@ -29,6 +29,7 @@ test('cloud: consent, then Google sign-in starts with PKCE', async ({ page }, in
   });
 
   await page.goto('/settings');
+  await page.getByRole('button', { name: /Sync, reminders & data/ }).click();
   await page.getByRole('button', { name: 'Turn on cloud sync' }).click();
   await expect(page.getByText(/not end-to-end encryption/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeDisabled();

@@ -1,4 +1,6 @@
-import type { Facewear, Headwear, MascotKind, Neckwear } from '../../domain/types';
+import type { AccessoryColour, Facewear, Headwear, MascotKind, Neckwear } from '../../domain/types';
+import type { ReactNode } from 'react';
+import { CHEEK, EYE } from './characters';
 
 /**
  * Where each character's head, eyes, mouth and neck are (in its own ~32-unit
@@ -8,17 +10,63 @@ export const ANCHORS: Record<
   MascotKind,
   { headY: number; headR: number; eyeY: number; eyeDx: number; s: number; mouthY: number; neckY: number; neckR: number }
 > = {
-  ladybug: { headY: -7.5, headR: 6, eyeY: -8, eyeDx: 2.4, s: 1, mouthY: -5.75, neckY: -2.2, neckR: 5 },
-  bee: { headY: -7, headR: 6.4, eyeY: -7.4, eyeDx: 2.5, s: 1, mouthY: -5.15, neckY: -1.2, neckR: 5 },
-  caterpillar: { headY: -7, headR: 6.6, eyeY: -7.4, eyeDx: 2.5, s: 1, mouthY: -5.15, neckY: -1, neckR: 4.8 },
-  butterfly: { headY: -7, headR: 5, eyeY: -7.4, eyeDx: 2, s: 0.85, mouthY: -5.5, neckY: -2.6, neckR: 3 },
-  beetle: { headY: -7.3, headR: 5.8, eyeY: -7.7, eyeDx: 2.3, s: 1, mouthY: -5.45, neckY: -2, neckR: 5 },
-  snail: { headY: -7.5, headR: 5.8, eyeY: -7.8, eyeDx: 2.3, s: 1, mouthY: -5.55, neckY: -2, neckR: 4.4 },
+  ladybug: { headY: -7.5, headR: 6, eyeY: -8, eyeDx: 2.4, s: 1, mouthY: -5.4, neckY: -2.2, neckR: 5 },
+  bee: { headY: -7, headR: 6.4, eyeY: -7.4, eyeDx: 2.5, s: 1, mouthY: -4.8, neckY: -1.2, neckR: 5 },
+  caterpillar: { headY: -7, headR: 6.6, eyeY: -7.4, eyeDx: 2.5, s: 1, mouthY: -4.8, neckY: -1, neckR: 4.8 },
+  butterfly: { headY: -7, headR: 5, eyeY: -7.4, eyeDx: 2, s: 0.85, mouthY: -5.19, neckY: -2.6, neckR: 3 },
+  beetle: { headY: -7.3, headR: 5.8, eyeY: -7.7, eyeDx: 2.3, s: 1, mouthY: -5.1, neckY: -2, neckR: 5 },
+  snail: { headY: -7.5, headR: 5.8, eyeY: -7.8, eyeDx: 2.3, s: 1, mouthY: -5.2, neckY: -2, neckR: 4.4 },
   frog: { headY: -7, headR: 7, eyeY: -10, eyeDx: 4.3, s: 1, mouthY: -5.2, neckY: -0.6, neckR: 6.4 },
-  dragonfly: { headY: -8, headR: 5.4, eyeY: -8.6, eyeDx: 2.2, s: 1.05, mouthY: -6.25, neckY: -3.2, neckR: 3 },
-  hedgehog: { headY: -6.4, headR: 6.4, eyeY: -7.6, eyeDx: 2.5, s: 1, mouthY: -3.3, neckY: -0.6, neckR: 5.8 },
-  shellduck: { headY: -7.4, headR: 6.2, eyeY: -8.2, eyeDx: 2.6, s: 1, mouthY: -5, neckY: -1.6, neckR: 5 },
+  dragonfly: { headY: -8, headR: 5.4, eyeY: -8.6, eyeDx: 2.2, s: 1.05, mouthY: -5.87, neckY: -3.2, neckR: 3 },
+  hedgehog: { headY: -6.4, headR: 6.4, eyeY: -8.2, eyeDx: 2.5, s: 1, mouthY: -3.3, neckY: -0.6, neckR: 5.8 },
+  shellduck: { headY: -7.4, headR: 6.2, eyeY: -8.7, eyeDx: 2.6, s: 1, mouthY: -5, neckY: -1.6, neckR: 5 },
+  giraffe: { headY: -7.5, headR: 6.3, eyeY: -8.6, eyeDx: 2.5, s: 1, mouthY: -3.4, neckY: -1, neckR: 5.4 },
+  elephant: { headY: -7.5, headR: 6.4, eyeY: -8.8, eyeDx: 2.7, s: 1, mouthY: -3, neckY: -0.8, neckR: 6 },
+  koala: { headY: -7.2, headR: 6.5, eyeY: -8.6, eyeDx: 3.1, s: 1, mouthY: -3, neckY: -0.8, neckR: 6 },
+  cat: { headY: -7.3, headR: 6.5, eyeY: -8.6, eyeDx: 2.8, s: 1, mouthY: -4, neckY: -0.9, neckR: 5.6 },
+  dog: { headY: -7.4, headR: 6.8, eyeY: -8.8, eyeDx: 3.1, s: 1, mouthY: -3, neckY: -0.8, neckR: 6.2 },
+  sloth: { headY: -7.4, headR: 6.6, eyeY: -7.8, eyeDx: 2.7, s: 0.9, mouthY: -3.4, neckY: -0.6, neckR: 5.6 },
 };
+
+/**
+ * How an accessory colour paints things: `main` for the fabric, `edge` for
+ * outlines, `second` for details. As a football kit, `pattern` says whether the
+ * shirt is striped and `trim` colours the collar and cuffs.
+ */
+export interface Paint {
+  main: string;
+  edge: string;
+  second: string;
+  pattern: 'plain' | 'stripes';
+  trim: string;
+}
+
+export const PAINTS: Record<AccessoryColour, Paint> = {
+  whiteGold: { main: '#fbfbfd', edge: '#c3c6d6', second: '#e2b33c', pattern: 'plain', trim: '#e2b33c' },
+  redWhiteStripes: { main: '#d8283a', edge: '#a51d2c', second: '#ffffff', pattern: 'stripes', trim: '#24409a' },
+  greenWhiteStripes: { main: '#0b9b52', edge: '#087a40', second: '#ffffff', pattern: 'stripes', trim: '#0b9b52' },
+  redYellow: { main: '#d01c2f', edge: '#a0101f', second: '#ffc21a', pattern: 'plain', trim: '#ffc21a' },
+  blackRed: { main: '#2b2b30', edge: '#111114', second: '#e3232a', pattern: 'plain', trim: '#e3232a' },
+  redWhite: { main: '#da2a1d', edge: '#a81f15', second: '#ffffff', pattern: 'plain', trim: '#ffffff' },
+  blaugrana: { main: '#a3174b', edge: '#7d1038', second: '#1f4aa8', pattern: 'stripes', trim: '#f5c518' },
+  blackWhiteStripes: { main: '#26262b', edge: '#111114', second: '#ffffff', pattern: 'stripes', trim: '#26262b' },
+  skyWhiteStripes: { main: '#75b4e3', edge: '#4a8fc2', second: '#ffffff', pattern: 'stripes', trim: '#1d2a5a' },
+  yellowGreen: { main: '#ffd52e', edge: '#d9ad10', second: '#13924a', pattern: 'plain', trim: '#13924a' },
+  pink: { main: '#f78fb3', edge: '#e8679a', second: '#ffffff', pattern: 'plain', trim: '#ffffff' },
+  lilac: { main: '#b4b6f5', edge: '#8f91d8', second: '#ffffff', pattern: 'plain', trim: '#ffffff' },
+  sky: { main: '#8fd3ff', edge: '#5aa9d9', second: '#ffffff', pattern: 'plain', trim: '#ffffff' },
+  mint: { main: '#7fd1a7', edge: '#55ae83', second: '#ffffff', pattern: 'plain', trim: '#ffffff' },
+  sunny: { main: '#ffd25e', edge: '#d9a630', second: '#ffffff', pattern: 'plain', trim: '#ffffff' },
+};
+
+/** The football items' look when no accessory colour is chosen. */
+const DEFAULT_KIT = PAINTS.pink;
+
+/** Paint for the chosen accessory colour (undefined = the items' own colours). */
+export const paintOf = (c?: AccessoryColour): Paint | undefined => (c ? PAINTS[c] : undefined);
+
+/** Eyes grew for the kawaii look (was 1.4); eye-covering items grow with them. */
+const EYE_GROW = EYE / 1.4;
 
 type Anchor = (typeof ANCHORS)[MascotKind];
 
@@ -61,12 +109,12 @@ function necklace(y: number, r: number, n: number, spread = 0.9, drop = 0.9) {
 
 // ─── Head ───────────────────────────────────────────────────────────────────
 
-function Bow() {
+function Bow({ p }: { p?: Paint }) {
   return (
     <g>
-      <path d="M 0 0 C -2 -3 -5 -3.2 -4.6 0 C -5 3.2 -2 3 0 0 Z" fill={PINK} stroke="white" strokeWidth={0.5} />
-      <path d="M 0 0 C 2 -3 5 -3.2 4.6 0 C 5 3.2 2 3 0 0 Z" fill={PINK} stroke="white" strokeWidth={0.5} />
-      <circle r={1.3} fill="#e8679a" stroke="white" strokeWidth={0.4} />
+      <path d="M 0 0 C -2 -3 -5 -3.2 -4.6 0 C -5 3.2 -2 3 0 0 Z" fill={p?.main ?? PINK} stroke={p?.edge ?? 'white'} strokeWidth={0.5} />
+      <path d="M 0 0 C 2 -3 5 -3.2 4.6 0 C 5 3.2 2 3 0 0 Z" fill={p?.main ?? PINK} stroke={p?.edge ?? 'white'} strokeWidth={0.5} />
+      <circle r={1.3} fill={p?.edge ?? '#e8679a'} stroke="white" strokeWidth={0.4} />
       <ellipse cx={-2.6} cy={-0.9} rx={1} ry={0.5} fill="white" opacity={0.6} />
     </g>
   );
@@ -102,12 +150,12 @@ function Crown({ r }: { r: number }) {
   );
 }
 
-function Hat({ r }: { r: number }) {
+function Hat({ r, p }: { r: number; p?: Paint }) {
   return (
     <g>
       <ellipse cx={0} cy={0} rx={r * 1.45} ry={r * 0.38} fill="#f6dca8" stroke="#d9b273" strokeWidth={0.5} />
       <path d={`M ${-r * 0.75} 0 Q ${-r * 0.75} ${-r * 1.05} 0 ${-r * 1.05} Q ${r * 0.75} ${-r * 1.05} ${r * 0.75} 0 Z`} fill="#f6dca8" stroke="#d9b273" strokeWidth={0.5} />
-      <rect x={-r * 0.75} y={-r * 0.38} width={r * 1.5} height={r * 0.3} fill={PINK} />
+      <rect x={-r * 0.75} y={-r * 0.38} width={r * 1.5} height={r * 0.3} fill={p?.main ?? PINK} />
       <g transform={`translate(${r * 0.45} ${-r * 0.24}) scale(0.55)`}>
         <Daisy />
       </g>
@@ -115,36 +163,36 @@ function Hat({ r }: { r: number }) {
   );
 }
 
-function Beanie({ r }: { r: number }) {
+function Beanie({ r, p }: { r: number; p?: Paint }) {
   return (
     <g>
-      <path d={`M ${-r * 1.02} 0 Q ${-r * 1.02} ${-r * 1.15} 0 ${-r * 1.15} Q ${r * 1.02} ${-r * 1.15} ${r * 1.02} 0 Z`} fill={LILAC} />
+      <path d={`M ${-r * 1.02} 0 Q ${-r * 1.02} ${-r * 1.15} 0 ${-r * 1.15} Q ${r * 1.02} ${-r * 1.15} ${r * 1.02} 0 Z`} fill={p?.main ?? LILAC} />
       <g stroke="white" strokeWidth={0.45} opacity={0.5}>
         {[-0.5, 0, 0.5].map((k) => (
           <line key={k} x1={r * k} y1={-r * 0.2} x2={r * k * 0.8} y2={-r * 0.95} />
         ))}
       </g>
-      <rect x={-r * 1.1} y={-r * 0.32} width={r * 2.2} height={r * 0.46} rx={r * 0.23} fill={PINK} />
-      <circle cx={0} cy={-r * 1.2} r={r * 0.32} fill="#fff1f6" stroke="#f7c6d9" strokeWidth={0.4} />
+      <rect x={-r * 1.1} y={-r * 0.32} width={r * 2.2} height={r * 0.46} rx={r * 0.23} fill={p?.second ?? PINK} stroke={p?.edge ?? 'none'} strokeWidth={0.3} />
+      <circle cx={0} cy={-r * 1.2} r={r * 0.32} fill={p?.second ?? '#fff1f6'} stroke={p?.edge ?? '#f7c6d9'} strokeWidth={0.4} />
       <ellipse cx={-r * 0.45} cy={-r * 0.75} rx={r * 0.25} ry={r * 0.14} fill="white" opacity={0.55} />
     </g>
   );
 }
 
-function Headphones({ r, eyeY, headY }: { r: number; eyeY: number; headY: number }) {
+function Headphones({ r, eyeY, headY, p }: { r: number; eyeY: number; headY: number; p?: Paint }) {
   const cupY = eyeY - headY + r * 0.1;
   return (
     <g>
       <path
         d={`M ${-r * 0.98} ${cupY} C ${-r * 1.1} ${-r * 1.35} ${r * 1.1} ${-r * 1.35} ${r * 0.98} ${cupY}`}
         fill="none"
-        stroke={PURPLE}
+        stroke={p?.edge ?? PURPLE}
         strokeWidth={1.3}
         strokeLinecap="round"
       />
       {[-1, 1].map((side) => (
         <g key={side}>
-          <ellipse cx={side * r * 1.02} cy={cupY} rx={r * 0.32} ry={r * 0.45} fill={PINK} />
+          <ellipse cx={side * r * 1.02} cy={cupY} rx={r * 0.32} ry={r * 0.45} fill={p?.main ?? PINK} />
           <ellipse cx={side * r * 1.02 - 0.3} cy={cupY - r * 0.15} rx={r * 0.12} ry={r * 0.16} fill="white" opacity={0.6} />
         </g>
       ))}
@@ -153,16 +201,16 @@ function Headphones({ r, eyeY, headY }: { r: number; eyeY: number; headY: number
 }
 
 /** A wide, floppy straw hat with a ribbon that trails in the breeze. */
-function SunHat({ r }: { r: number }) {
+function SunHat({ r, p }: { r: number; p?: Paint }) {
   return (
     <g transform="rotate(-7)">
       <ellipse cx={0} cy={0} rx={r * 1.85} ry={r * 0.36} fill="#f9e3b0" stroke="#dcb878" strokeWidth={0.5} />
       <ellipse cx={0} cy={0.05} rx={r * 1.35} ry={r * 0.24} fill="none" stroke="#e7c98d" strokeWidth={0.35} />
       <path d={`M ${-r * 0.7} 0 Q ${-r * 0.7} ${-r * 0.85} 0 ${-r * 0.85} Q ${r * 0.7} ${-r * 0.85} ${r * 0.7} 0 Z`} fill="#f9e3b0" stroke="#dcb878" strokeWidth={0.5} />
-      <path d={`M ${-r * 0.7} ${-r * 0.06} Q 0 ${r * 0.05} ${r * 0.7} ${-r * 0.06} L ${r * 0.68} ${-r * 0.32} Q 0 ${-r * 0.2} ${-r * 0.68} ${-r * 0.32} Z`} fill={LILAC} />
+      <path d={`M ${-r * 0.7} ${-r * 0.06} Q 0 ${r * 0.05} ${r * 0.7} ${-r * 0.06} L ${r * 0.68} ${-r * 0.32} Q 0 ${-r * 0.2} ${-r * 0.68} ${-r * 0.32} Z`} fill={p?.main ?? LILAC} />
       <path
         d={`M ${r * 0.62} ${-r * 0.22} q ${r * 0.45} ${r * 0.05} ${r * 0.85} ${r * 0.5} l ${-r * 0.28} ${r * 0.1} q ${-r * 0.25} ${-r * 0.3} ${-r * 0.62} ${-r * 0.42} z M ${r * 0.62} ${-r * 0.18} q ${r * 0.25} ${r * 0.25} ${r * 0.4} ${r * 0.7} l ${-r * 0.25} 0 q ${-r * 0.08} ${-r * 0.35} ${-r * 0.27} ${-r * 0.6} z`}
-        fill="#a3a5ee"
+        fill={p?.edge ?? '#a3a5ee'}
       />
       <g transform={`translate(${-r * 0.45} ${-r * 0.22}) scale(0.5)`}>
         <Daisy petals="#ffd1e2" />
@@ -173,15 +221,15 @@ function SunHat({ r }: { r: number }) {
 }
 
 /** A friendly purple witch hat with a bent tip and a gold star. */
-function WitchHat({ r }: { r: number }) {
+function WitchHat({ r, p }: { r: number; p?: Paint }) {
   return (
     <g>
-      <ellipse cx={0} cy={0} rx={r * 1.4} ry={r * 0.32} fill="#7b5cc4" />
+      <ellipse cx={0} cy={0} rx={r * 1.4} ry={r * 0.32} fill={p?.edge ?? '#7b5cc4'} />
       <path
         d={`M ${-r * 0.72} 0 Q ${-r * 0.35} ${-r * 1.1} ${-r * 0.05} ${-r * 1.65} Q ${r * 0.2} ${-r * 2.05} ${r * 0.85} ${-r * 1.8} Q ${r * 0.35} ${-r * 1.55} ${r * 0.3} ${-r * 1.25} Q ${r * 0.45} ${-r * 0.6} ${r * 0.72} 0 Z`}
-        fill="#8f72de"
+        fill={p?.main ?? '#8f72de'}
       />
-      <path d={`M ${-r * 0.68} ${-r * 0.05} Q 0 ${r * 0.08} ${r * 0.7} ${-r * 0.05} L ${r * 0.62} ${-r * 0.36} Q 0 ${-r * 0.24} ${-r * 0.6} ${-r * 0.36} Z`} fill={GOLD} />
+      <path d={`M ${-r * 0.68} ${-r * 0.05} Q 0 ${r * 0.08} ${r * 0.7} ${-r * 0.05} L ${r * 0.62} ${-r * 0.36} Q 0 ${-r * 0.24} ${-r * 0.6} ${-r * 0.36} Z`} fill={p?.second ?? GOLD} />
       <path d={star(r * 0.2)} transform={`translate(${r * 0.05} ${-r * 0.78})`} fill={GOLD} />
       <ellipse cx={-r * 0.3} cy={-r * 0.9} rx={r * 0.1} ry={r * 0.3} fill="white" opacity={0.35} transform={`rotate(25 ${-r * 0.3} ${-r * 0.9})`} />
     </g>
@@ -255,7 +303,7 @@ function PropellerCap({ r }: { r: number }) {
   );
 }
 
-function Head({ item, a }: { item: Headwear; a: Anchor }) {
+function Head({ item, a, p }: { item: Headwear; a: Anchor; p?: Paint }) {
   const top = a.headY - a.headR;
   const r = a.headR;
   const scale = Math.max(r / 5, 0.6);
@@ -267,7 +315,7 @@ function Head({ item, a }: { item: Headwear; a: Anchor }) {
     case 'bow':
       return (
         <g transform={`translate(${r * 0.7} ${top + r * 0.35}) rotate(20) scale(${scale})`}>
-          <Bow />
+          <Bow p={p} />
         </g>
       );
     case 'clip':
@@ -285,31 +333,31 @@ function Head({ item, a }: { item: Headwear; a: Anchor }) {
     case 'hat':
       return (
         <g transform={`translate(0 ${top + r * 0.35})`}>
-          <Hat r={r} />
+          <Hat r={r} p={p} />
         </g>
       );
     case 'beanie':
       return (
         <g transform={`translate(0 ${top + r * 0.62})`}>
-          <Beanie r={r} />
+          <Beanie r={r} p={p} />
         </g>
       );
     case 'headphones':
       return (
         <g transform={`translate(0 ${a.headY})`}>
-          <Headphones r={r} eyeY={a.eyeY} headY={a.headY} />
+          <Headphones r={r} eyeY={a.eyeY} headY={a.headY} p={p} />
         </g>
       );
     case 'sunhat':
       return (
         <g transform={`translate(0 ${seat(0.4, 0.25)})`}>
-          <SunHat r={r} />
+          <SunHat r={r} p={p} />
         </g>
       );
     case 'witch':
       return (
         <g transform={`translate(0 ${seat(0.38, 0.25)})`}>
-          <WitchHat r={r} />
+          <WitchHat r={r} p={p} />
         </g>
       );
     case 'tiara':
@@ -378,14 +426,14 @@ function Sunglasses({ y, dx }: { y: number; dx: number }) {
   );
 }
 
-function HeartShades({ y, dx }: { y: number; dx: number }) {
+function HeartShades({ y, dx, p }: { y: number; dx: number; p?: Paint }) {
   const k = Math.min(Math.max(dx * 0.85, 1.7), 2.4);
   return (
     <g>
-      <path d={`M ${-dx + k * 0.8} ${y - 0.2} Q 0 ${y - 0.9} ${dx - k * 0.8} ${y - 0.2}`} fill="none" stroke="#e8507f" strokeWidth={0.5} />
+      <path d={`M ${-dx + k * 0.8} ${y - 0.2} Q 0 ${y - 0.9} ${dx - k * 0.8} ${y - 0.2}`} fill="none" stroke={p?.edge ?? '#e8507f'} strokeWidth={0.5} />
       {[-dx, dx].map((x) => (
         <g key={x} transform={`translate(${x} ${y})`}>
-          <path d={heart(k)} fill="#ff6f9a" fillOpacity={0.88} stroke="#e8507f" strokeWidth={0.45} strokeLinejoin="round" />
+          <path d={heart(k)} fill={p?.main ?? '#ff6f9a'} fillOpacity={0.88} stroke={p?.edge ?? '#e8507f'} strokeWidth={0.45} strokeLinejoin="round" />
           <ellipse cx={-k * 0.4} cy={-k * 0.3} rx={k * 0.22} ry={k * 0.12} fill="white" opacity={0.75} transform={`rotate(-30 ${-k * 0.4} ${-k * 0.3})`} />
         </g>
       ))}
@@ -429,7 +477,8 @@ function Monocle({ y, dx, s }: { y: number; dx: number; s: number }) {
 }
 
 /** Swim goggles with a strap that wraps around the head. */
-function Goggles({ y, dx, a }: { y: number; dx: number; a: Anchor }) {
+function Goggles({ y, dx, a, p }: { y: number; dx: number; a: Anchor; p?: Paint }) {
+  const band = p?.main ?? '#3fb3d9';
   const rx = Math.min(1.75, dx * 0.72);
   const ry = 1.5 * a.s;
   const dy = y - a.headY;
@@ -437,11 +486,11 @@ function Goggles({ y, dx, a }: { y: number; dx: number; a: Anchor }) {
   const edge = Math.max(half, dx + rx + 0.4);
   return (
     <g>
-      <path d={`M ${-edge} ${y} L ${-dx - rx} ${y} M ${dx + rx} ${y} L ${edge} ${y}`} stroke="#3fb3d9" strokeWidth={0.9} strokeLinecap="round" />
-      <path d={`M ${-dx + rx} ${y} Q 0 ${y - 0.7} ${dx - rx} ${y}`} fill="none" stroke="#3fb3d9" strokeWidth={0.5} />
+      <path d={`M ${-edge} ${y} L ${-dx - rx} ${y} M ${dx + rx} ${y} L ${edge} ${y}`} stroke={band} strokeWidth={0.9} strokeLinecap="round" />
+      <path d={`M ${-dx + rx} ${y} Q 0 ${y - 0.7} ${dx - rx} ${y}`} fill="none" stroke={band} strokeWidth={0.5} />
       {[-dx, dx].map((x) => (
         <g key={x}>
-          <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#9fe3ff" fillOpacity={0.45} stroke="#3fb3d9" strokeWidth={0.6} />
+          <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#9fe3ff" fillOpacity={0.45} stroke={band} strokeWidth={0.6} />
           <ellipse cx={x - rx * 0.35} cy={y - ry * 0.4} rx={rx * 0.3} ry={ry * 0.18} fill="white" opacity={0.8} />
         </g>
       ))}
@@ -450,14 +499,14 @@ function Goggles({ y, dx, a }: { y: number; dx: number; a: Anchor }) {
 }
 
 /** A carnival mask with eye holes, gold trim and a feather. */
-function Masquerade({ y, dx, s }: { y: number; dx: number; s: number }) {
+function Masquerade({ y, dx, s, p }: { y: number; dx: number; s: number; p?: Paint }) {
   const w = dx + 3;
   const outer = `M 0 ${y - 1.1} Q ${dx * 0.5} ${y - 2.8} ${w} ${y - 3.3} Q ${w + 0.1} ${y + 1.6} ${dx} ${y + 2.7} Q ${dx * 0.4} ${y + 2.7} 0 ${y + 1.5} Q ${-dx * 0.4} ${y + 2.7} ${-dx} ${y + 2.7} Q ${-w - 0.1} ${y + 1.6} ${-w} ${y - 3.3} Q ${-dx * 0.5} ${y - 2.8} 0 ${y - 1.1} Z`;
   const holes = [-dx, dx].map((x) => ellipsePath(x, y + 0.1, 1.2 * s, 1.6 * s)).join(' ');
   return (
     <g>
       <path d={`M ${w - 0.5} ${y - 2.8} q 1.4 -2.4 3.6 -2.9 q -0.8 2.1 -3.2 3.2 z`} fill={PINK} stroke="#e8679a" strokeWidth={0.25} />
-      <path d={`${outer} ${holes}`} fillRule="evenodd" fill="#9b7be6" stroke={GOLD} strokeWidth={0.45} strokeLinejoin="round" />
+      <path d={`${outer} ${holes}`} fillRule="evenodd" fill={p?.main ?? '#9b7be6'} stroke={p?.second === '#ffffff' ? GOLD : (p?.second ?? GOLD)} strokeWidth={0.45} strokeLinejoin="round" />
       {[-1, 1].map((side) => (
         <circle key={side} cx={side * (dx + 1.9)} cy={y - 1.9} r={0.35} fill={GOLD} />
       ))}
@@ -467,27 +516,27 @@ function Masquerade({ y, dx, s }: { y: number; dx: number; s: number }) {
 }
 
 /** A superhero domino mask with eye holes and fluttering ties. */
-function HeroMask({ y, dx, s }: { y: number; dx: number; s: number }) {
+function HeroMask({ y, dx, s, p }: { y: number; dx: number; s: number; p?: Paint }) {
   const w = dx + 2.1;
   const outer = `M ${-w} ${y - 1.3} Q 0 ${y - 2.6} ${w} ${y - 1.3} Q ${w + 0.2} ${y + 1.7} ${dx} ${y + 1.9} Q ${dx * 0.45} ${y + 1.9} 0 ${y + 0.8} Q ${-dx * 0.45} ${y + 1.9} ${-dx} ${y + 1.9} Q ${-w - 0.2} ${y + 1.7} ${-w} ${y - 1.3} Z`;
   const holes = [-dx, dx].map((x) => ellipsePath(x, y + 0.1, 1.3 * s, 1.7 * s)).join(' ');
   return (
     <g>
-      <path d={`M ${w - 0.3} ${y - 0.4} q 1.6 0.2 2.6 1.6 q -1.6 -0.1 -2.4 -0.6 z M ${w - 0.3} ${y - 0.1} q 1.4 1.4 1.6 3 q -1.2 -0.8 -1.8 -2.1 z`} fill="#d9365a" />
-      <path d={`${outer} ${holes}`} fillRule="evenodd" fill="#ef4f6f" stroke="#b8284a" strokeWidth={0.35} strokeLinejoin="round" />
+      <path d={`M ${w - 0.3} ${y - 0.4} q 1.6 0.2 2.6 1.6 q -1.6 -0.1 -2.4 -0.6 z M ${w - 0.3} ${y - 0.1} q 1.4 1.4 1.6 3 q -1.2 -0.8 -1.8 -2.1 z`} fill={p?.edge ?? '#d9365a'} />
+      <path d={`${outer} ${holes}`} fillRule="evenodd" fill={p?.main ?? '#ef4f6f'} stroke={p?.edge ?? '#b8284a'} strokeWidth={0.35} strokeLinejoin="round" />
       <path d={`M ${-w + 0.7} ${y - 1.2} Q ${-dx} ${y - 1.9} ${-1} ${y - 1.65}`} fill="none" stroke="white" strokeWidth={0.35} strokeLinecap="round" opacity={0.6} />
     </g>
   );
 }
 
 /** A plush sleep mask with embroidered closed eyes. */
-function SleepMask({ y, dx, s }: { y: number; dx: number; s: number }) {
+function SleepMask({ y, dx, s, p }: { y: number; dx: number; s: number; p?: Paint }) {
   const w = dx + 2;
   const a = 1.1 * s;
   return (
     <g>
-      <rect x={-w} y={y - 1.9 * s} width={2 * w} height={3.8 * s} rx={1.9 * s} fill="#c9b8ec" stroke="#a48fd8" strokeWidth={0.4} />
-      <g stroke="#6b55b0" strokeWidth={0.45} strokeLinecap="round" fill="none">
+      <rect x={-w} y={y - 1.9 * s} width={2 * w} height={3.8 * s} rx={1.9 * s}  fill={p?.main ?? '#c9b8ec'} stroke={p?.edge ?? '#a48fd8'} strokeWidth={0.4} />
+      <g stroke={p ? p.edge : '#6b55b0'} strokeWidth={0.45} strokeLinecap="round" fill="none">
         {[-dx, dx].map((x) => (
           <g key={x}>
             <path d={`M ${x - a} ${y - 0.1} q ${a} ${0.95 * a} ${2 * a} 0`} />
@@ -516,12 +565,12 @@ function Moustache({ a }: { a: Anchor }) {
 }
 
 /** Heart stickers on both cheeks (where the blush sits). */
-function BlushHearts({ y, dx, s }: { y: number; dx: number; s: number }) {
+function BlushHearts({ y, dx, s, p }: { y: number; dx: number; s: number; p?: Paint }) {
   return (
     <g>
       {[-1, 1].map((side) => (
-        <g key={side} transform={`translate(${side * (dx + 1.35 * s)} ${y + 1.75 * s}) rotate(${side * 12})`}>
-          <path d={heart(0.95 * s)} fill="#ff6f9a" stroke="white" strokeWidth={0.35} strokeLinejoin="round" />
+        <g key={side} transform={`translate(${side * (dx + CHEEK.dx * s)} ${y + CHEEK.dy * s}) rotate(${side * 12})`}>
+          <path d={heart(0.95 * s)} fill={p?.main ?? '#ff6f9a'} stroke="white" strokeWidth={0.35} strokeLinejoin="round" />
           <ellipse cx={-0.35 * s} cy={-0.2 * s} rx={0.22 * s} ry={0.13 * s} fill="white" opacity={0.75} />
         </g>
       ))}
@@ -530,16 +579,16 @@ function BlushHearts({ y, dx, s }: { y: number; dx: number; s: number }) {
 }
 
 /** A polka-dot bandana tied over the lower face, outlaw style. */
-function Bandana({ a }: { a: Anchor }) {
-  const topY = Math.min(a.eyeY + 1.85 * a.s, a.mouthY - 1.1);
+function Bandana({ a, p }: { a: Anchor; p?: Paint }) {
+  const topY = Math.min(a.eyeY + 2.25 * a.s, a.mouthY - 1.1);
   const dy = topY - a.headY;
   const half = Math.sqrt(Math.max(a.headR * a.headR - dy * dy, 4)) * 0.97;
   const tip = topY + Math.max(a.mouthY - topY + 2.6, 4);
   return (
     <g>
-      <path d={`M ${half - 0.2} ${topY + 0.3} q 1.6 -0.4 2.4 0.6 q -1.2 0.2 -2.2 0.3 z`} fill="#d9365a" />
-      <path d={`M ${-half} ${topY} Q 0 ${topY - 0.5} ${half} ${topY} Q ${half * 0.55} ${tip - 1.2} 0 ${tip} Q ${-half * 0.55} ${tip - 1.2} ${-half} ${topY} Z`} fill="#ef4f6f" stroke="#c23a58" strokeWidth={0.35} strokeLinejoin="round" />
-      <g fill="white" opacity={0.85}>
+      <path d={`M ${half - 0.2} ${topY + 0.3} q 1.6 -0.4 2.4 0.6 q -1.2 0.2 -2.2 0.3 z`} fill={p?.edge ?? '#d9365a'} />
+      <path d={`M ${-half} ${topY} Q 0 ${topY - 0.5} ${half} ${topY} Q ${half * 0.55} ${tip - 1.2} 0 ${tip} Q ${-half * 0.55} ${tip - 1.2} ${-half} ${topY} Z`} fill={p?.main ?? '#ef4f6f'} stroke={p?.edge ?? '#c23a58'} strokeWidth={0.35} strokeLinejoin="round" />
+      <g fill={p?.second ?? 'white'} opacity={0.85}>
         {[
           [-half * 0.5, topY + 0.9],
           [half * 0.5, topY + 0.9],
@@ -554,33 +603,60 @@ function Bandana({ a }: { a: Anchor }) {
   );
 }
 
-function Face({ item, a }: { item: Facewear; a: Anchor }) {
+
+/** Football face paint: a little flag on each cheek in the kit's colours. */
+function FacePaint({ y, dx, s, p }: { y: number; dx: number; s: number; p: Paint }) {
+  const w = 2.2 * s;
+  const h = 1.6 * s;
+  const bands = [p.main, p.second, p.main];
+  return (
+    <g>
+      {[-1, 1].map((side) => (
+        <g key={side} transform={`translate(${side * (dx + (CHEEK.dx + 0.3) * s)} ${y + (CHEEK.dy + 0.75) * s}) rotate(${side * 10})`}>
+          {p.pattern === 'stripes'
+            ? bands.map((c, i) => <rect key={i} x={-w / 2 + (i * w) / 3} y={-h / 2} width={w / 3 + 0.02} height={h} fill={c} />)
+            : bands.map((c, i) => <rect key={i} x={-w / 2} y={-h / 2 + (i * h) / 3} width={w} height={h / 3 + 0.02} fill={c} />)}
+          <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={0.35} fill="none" stroke={p.edge} strokeWidth={0.2} opacity={0.6} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Grows an eye-covering item around the eye line, to fit the bigger eyes. */
+function Grow({ y, children }: { y: number; children: ReactNode }) {
+  return <g transform={`translate(0 ${y}) scale(${1 + (EYE_GROW - 1) * 0.4} ${EYE_GROW}) translate(0 ${-y})`}>{children}</g>;
+}
+
+function FaceItem({ item, a, p }: { item: Facewear; a: Anchor; p?: Paint }) {
   const { eyeY: y, eyeDx: dx, s } = a;
   switch (item) {
     case 'glasses':
-      return <Glasses y={y} dx={dx} />;
+      return <Grow y={y}><Glasses y={y} dx={dx} /></Grow>;
     case 'sunglasses':
-      return <Sunglasses y={y} dx={dx} />;
+      return <Grow y={y}><Sunglasses y={y} dx={dx} /></Grow>;
     case 'heartShades':
-      return <HeartShades y={y} dx={dx} />;
+      return <Grow y={y}><HeartShades y={y} dx={dx} p={p} /></Grow>;
     case 'aviators':
-      return <Aviators y={y} dx={dx} />;
+      return <Grow y={y}><Aviators y={y} dx={dx} /></Grow>;
     case 'monocle':
-      return <Monocle y={y} dx={dx} s={s} />;
+      return <Grow y={y}><Monocle y={y} dx={dx} s={s} /></Grow>;
     case 'goggles':
-      return <Goggles y={y} dx={dx} a={a} />;
+      return <Grow y={y}><Goggles y={y} dx={dx} a={a} p={p} /></Grow>;
     case 'masquerade':
-      return <Masquerade y={y} dx={dx} s={s} />;
+      return <Grow y={y}><Masquerade y={y} dx={dx} s={s} p={p} /></Grow>;
     case 'heroMask':
-      return <HeroMask y={y} dx={dx} s={s} />;
+      return <Grow y={y}><HeroMask y={y} dx={dx} s={s} p={p} /></Grow>;
     case 'sleepMask':
-      return <SleepMask y={y} dx={dx} s={s} />;
+      return <Grow y={y}><SleepMask y={y} dx={dx} s={s} p={p} /></Grow>;
     case 'moustache':
       return <Moustache a={a} />;
     case 'blush':
-      return <BlushHearts y={y} dx={dx} s={s} />;
+      return <BlushHearts y={y} dx={dx} s={s} p={p} />;
     case 'bandana':
-      return <Bandana a={a} />;
+      return <Bandana a={a} p={p} />;
+    case 'facePaint':
+      return <FacePaint y={y} dx={dx} s={s} p={p ?? DEFAULT_KIT} />;
     default:
       return null;
   }
@@ -588,16 +664,16 @@ function Face({ item, a }: { item: Facewear; a: Anchor }) {
 
 // ─── Neck ───────────────────────────────────────────────────────────────────
 
-function Scarf({ y, r }: { y: number; r: number }) {
+function Scarf({ y, r, p }: { y: number; r: number; p?: Paint }) {
   return (
     <g>
-      <rect x={-r - 0.6} y={y - 1.4} width={2 * r + 1.2} height={2.8} rx={1.4} fill="#ff8fa3" />
-      <g stroke="white" strokeWidth={0.5} opacity={0.65}>
+      <rect x={-r - 0.6} y={y - 1.4} width={2 * r + 1.2} height={2.8} rx={1.4} fill={p?.main ?? '#ff8fa3'} stroke={p?.edge ?? 'none'} strokeWidth={0.25} />
+      <g stroke={p?.second ?? 'white'} strokeWidth={0.5} opacity={0.65}>
         {[-0.5, 0, 0.5].map((k) => (
           <line key={k} x1={r * k} y1={y - 1.3} x2={r * k} y2={y + 1.3} />
         ))}
       </g>
-      <path d={`M ${r * 0.45} ${y + 0.8} l 0.6 4.6 q 1.3 0.4 2.2 -0.4 l -1 -4.2 z`} fill="#ff7a92" />
+      <path d={`M ${r * 0.45} ${y + 0.8} l 0.6 4.6 q 1.3 0.4 2.2 -0.4 l -1 -4.2 z`} fill={p?.main ?? '#ff7a92'} stroke={p?.edge ?? 'none'} strokeWidth={0.25} />
       <ellipse cx={-r * 0.4} cy={y - 0.6} rx={r * 0.35} ry={0.35} fill="white" opacity={0.6} />
     </g>
   );
@@ -632,34 +708,34 @@ function Pearls({ y, r }: { y: number; r: number }) {
   );
 }
 
-function BowTie({ y, r }: { y: number; r: number }) {
+function BowTie({ y, r, p }: { y: number; r: number; p?: Paint }) {
   const k = Math.max(r / 5, 0.7);
   return (
     <g transform={`translate(0 ${y + 0.4}) scale(${k})`}>
-      <path d="M 0 0 L -2.6 -1.5 Q -3.1 0 -2.6 1.5 Z" fill={PURPLE} stroke="#5d51b8" strokeWidth={0.3} strokeLinejoin="round" />
-      <path d="M 0 0 L 2.6 -1.5 Q 3.1 0 2.6 1.5 Z" fill={PURPLE} stroke="#5d51b8" strokeWidth={0.3} strokeLinejoin="round" />
-      <g fill="white" opacity={0.75}>
+      <path d="M 0 0 L -2.6 -1.5 Q -3.1 0 -2.6 1.5 Z" fill={p?.main ?? PURPLE} stroke={p?.edge ?? '#5d51b8'} strokeWidth={0.3} strokeLinejoin="round" />
+      <path d="M 0 0 L 2.6 -1.5 Q 3.1 0 2.6 1.5 Z" fill={p?.main ?? PURPLE} stroke={p?.edge ?? '#5d51b8'} strokeWidth={0.3} strokeLinejoin="round" />
+      <g fill={p?.second ?? 'white'} opacity={0.75}>
         <circle cx={-1.7} cy={-0.3} r={0.25} />
         <circle cx={-2.2} cy={0.6} r={0.25} />
         <circle cx={1.7} cy={-0.3} r={0.25} />
         <circle cx={2.2} cy={0.6} r={0.25} />
       </g>
-      <rect x={-0.65} y={-0.75} width={1.3} height={1.5} rx={0.4} fill="#5d51b8" />
+      <rect x={-0.65} y={-0.75} width={1.3} height={1.5} rx={0.4} fill={p?.edge ?? '#5d51b8'} />
     </g>
   );
 }
 
-function Necktie({ y, r }: { y: number; r: number }) {
+function Necktie({ y, r, p }: { y: number; r: number; p?: Paint }) {
   const k = Math.max(r / 5, 0.7);
   return (
     <g transform={`translate(0 ${y}) scale(${k})`}>
-      <path d="M -0.85 1 L 0.85 1 L 1.4 6.4 L 0 7.8 L -1.4 6.4 Z" fill="#5fc2ff" stroke="#3a8fc4" strokeWidth={0.3} strokeLinejoin="round" />
-      <g stroke="white" strokeWidth={0.4} opacity={0.7}>
+      <path d="M -0.85 1 L 0.85 1 L 1.4 6.4 L 0 7.8 L -1.4 6.4 Z" fill={p?.main ?? '#5fc2ff'} stroke={p?.edge ?? '#3a8fc4'} strokeWidth={0.3} strokeLinejoin="round" />
+      <g stroke={p?.second ?? 'white'} strokeWidth={0.4} opacity={0.7}>
         <line x1={-1} y1={3.3} x2={1.1} y2={2.2} />
         <line x1={-1.2} y1={5.1} x2={1.25} y2={3.8} />
         <line x1={-0.9} y1={6.8} x2={1.35} y2={5.6} />
       </g>
-      <path d="M -1.1 -0.5 L 1.1 -0.5 L 0.75 1.2 L -0.75 1.2 Z" fill="#3a8fc4" />
+      <path d="M -1.1 -0.5 L 1.1 -0.5 L 0.75 1.2 L -0.75 1.2 Z" fill={p?.edge ?? '#3a8fc4'} />
     </g>
   );
 }
@@ -682,10 +758,10 @@ function Lei({ y, r }: { y: number; r: number }) {
   );
 }
 
-function BellCollar({ y, r }: { y: number; r: number }) {
+function BellCollar({ y, r, p }: { y: number; r: number; p?: Paint }) {
   return (
     <g>
-      <path d={`M ${-r * 0.95} ${y - 0.5} Q 0 ${y + 1.2} ${r * 0.95} ${y - 0.5}`} fill="none" stroke="#e8505b" strokeWidth={1.1} strokeLinecap="round" />
+      <path d={`M ${-r * 0.95} ${y - 0.5} Q 0 ${y + 1.2} ${r * 0.95} ${y - 0.5}`} fill="none" stroke={p?.main ?? '#e8505b'} strokeWidth={1.1} strokeLinecap="round" />
       <g transform={`translate(0 ${y + 1.4})`}>
         <circle r={1.25} fill={GOLD} stroke={GOLD_EDGE} strokeWidth={0.3} />
         <path d="M -1.2 0.05 h 2.4" stroke={GOLD_EDGE} strokeWidth={0.3} />
@@ -697,12 +773,12 @@ function BellCollar({ y, r }: { y: number; r: number }) {
   );
 }
 
-function Medal({ y, r }: { y: number; r: number }) {
+function Medal({ y, r, p }: { y: number; r: number; p?: Paint }) {
   const low = y + Math.max(r * 0.55, 2);
   return (
     <g>
-      <path d={`M ${-r * 0.75} ${y - 0.6} L -0.4 ${low} L 0.6 ${low} L ${-r * 0.75 + 1.2} ${y - 0.6} Z`} fill="#5fc2ff" />
-      <path d={`M ${r * 0.75} ${y - 0.6} L 0.4 ${low} L -0.6 ${low} L ${r * 0.75 - 1.2} ${y - 0.6} Z`} fill="#ef4f6f" />
+      <path d={`M ${-r * 0.75} ${y - 0.6} L -0.4 ${low} L 0.6 ${low} L ${-r * 0.75 + 1.2} ${y - 0.6} Z`} fill={p?.main ?? '#5fc2ff'} />
+      <path d={`M ${r * 0.75} ${y - 0.6} L 0.4 ${low} L -0.6 ${low} L ${r * 0.75 - 1.2} ${y - 0.6} Z`} fill={p?.second === '#ffffff' ? (p?.edge ?? '#ef4f6f') : (p?.second ?? '#ef4f6f')} />
       <g transform={`translate(0 ${low + 1.3})`}>
         <circle r={1.6} fill={GOLD} stroke={GOLD_EDGE} strokeWidth={0.35} />
         <path d={star(0.9)} fill="#ffb020" />
@@ -727,15 +803,15 @@ function DaisyChain({ y, r }: { y: number; r: number }) {
   );
 }
 
-function Camera({ y, r }: { y: number; r: number }) {
+function Camera({ y, r, p }: { y: number; r: number; p?: Paint }) {
   const n = necklace(y, r, 1, 0.92, 1.1);
   const k = Math.max(r / 5, 0.7);
   return (
     <g>
       <path d={n.path} fill="none" stroke={INK} strokeWidth={0.35} />
       <g transform={`translate(0 ${n.bottom + 1.3 * k}) scale(${k})`}>
-        <rect x={-2} y={-1.4} width={4} height={2.8} rx={0.7} fill="#8fd3ff" stroke="#3f8fb8" strokeWidth={0.3} />
-        <rect x={-2} y={-1.4} width={4} height={0.9} rx={0.45} fill="#ff8fa3" />
+        <rect x={-2} y={-1.4} width={4} height={2.8} rx={0.7} fill={p?.main ?? '#8fd3ff'} stroke={p?.edge ?? '#3f8fb8'} strokeWidth={0.3} />
+        <rect x={-2} y={-1.4} width={4} height={0.9} rx={0.45} fill={p?.second ?? '#ff8fa3'} />
         <circle cx={0} cy={0.2} r={1.05} fill={INK} stroke="white" strokeWidth={0.35} />
         <circle cx={-0.3} cy={-0.1} r={0.3} fill="white" opacity={0.8} />
         <rect x={1} y={-1.85} width={0.8} height={0.5} rx={0.15} fill={GOLD} />
@@ -745,37 +821,37 @@ function Camera({ y, r }: { y: number; r: number }) {
 }
 
 /** The cape's back (drawn behind the body) and its clasp at the neck. */
-function CapeBack({ y, r }: { y: number; r: number }) {
+function CapeBack({ y, r, p }: { y: number; r: number; p?: Paint }) {
   const w = Math.max(r + 5.5, 11);
   const bottom = y + 13.5;
   return (
     <path
       d={`M ${-r * 0.9} ${y - 0.4} L ${r * 0.9} ${y - 0.4} L ${w} ${bottom} Q ${w * 0.5} ${bottom - 1.2} 0 ${bottom} Q ${-w * 0.5} ${bottom - 1.2} ${-w} ${bottom} Z`}
-      fill="#d9365a"
-      stroke="#b8284a"
+      fill={p?.edge ?? '#d9365a'}
+      stroke={p?.edge ?? '#b8284a'}
       strokeWidth={0.4}
       strokeLinejoin="round"
     />
   );
 }
 
-function CapeFront({ y, r }: { y: number; r: number }) {
+function CapeFront({ y, r, p }: { y: number; r: number; p?: Paint }) {
   return (
     <g>
-      <path d={`M ${-r * 0.95} ${y - 0.6} Q 0 ${y + 0.8} ${r * 0.95} ${y - 0.6} L ${r * 0.8} ${y + 1.2} Q 0 ${y + 2.2} ${-r * 0.8} ${y + 1.2} Z`} fill="#ef4f6f" stroke="#b8284a" strokeWidth={0.3} strokeLinejoin="round" />
+      <path d={`M ${-r * 0.95} ${y - 0.6} Q 0 ${y + 0.8} ${r * 0.95} ${y - 0.6} L ${r * 0.8} ${y + 1.2} Q 0 ${y + 2.2} ${-r * 0.8} ${y + 1.2} Z`} fill={p?.main ?? '#ef4f6f'} stroke={p?.edge ?? '#b8284a'} strokeWidth={0.3} strokeLinejoin="round" />
       <circle cx={0} cy={y + 1.1} r={0.75} fill={GOLD} stroke={GOLD_EDGE} strokeWidth={0.25} />
     </g>
   );
 }
 
 /** A chunky knitted cowl with cable stitches. */
-function Cowl({ y, r }: { y: number; r: number }) {
+function Cowl({ y, r, p }: { y: number; r: number; p?: Paint }) {
   const h = 3.4;
   const cables = Math.max(3, Math.round(r / 1.4));
   return (
     <g>
-      <rect x={-r - 0.9} y={y - h / 2} width={2 * r + 1.8} height={h} rx={h / 2} fill="#f3e3c3" stroke="#dcc597" strokeWidth={0.35} />
-      <g fill="none" stroke="#d9c08c" strokeWidth={0.4} strokeLinecap="round">
+      <rect x={-r - 0.9} y={y - h / 2} width={2 * r + 1.8} height={h} rx={h / 2}  fill={p?.main ?? '#f3e3c3'} stroke={p?.edge ?? '#dcc597'} strokeWidth={0.35} />
+      <g fill="none" stroke={p?.edge ?? '#d9c08c'} strokeWidth={0.4} strokeLinecap="round">
         {Array.from({ length: cables }, (_, i) => {
           const x = -r + ((2 * r) / (cables - 1)) * i;
           return <path key={x} d={`M ${x - 0.5} ${y - 1.2} q 1 0.6 0 1.2 q -1 0.6 0 1.2 M ${x + 0.5} ${y - 1.2} q -1 0.6 0 1.2 q 1 0.6 0 1.2`} />;
@@ -786,33 +862,99 @@ function Cowl({ y, r }: { y: number; r: number }) {
   );
 }
 
-function Neck({ item, a }: { item: Neckwear; a: Anchor }) {
+
+/** A football shirt over the body, striped or plain, with a V collar and cuffs. */
+function Jersey({ y, r, p, kind }: { y: number; r: number; p: Paint; kind: MascotKind }) {
+  const w = Math.max(r * 1.25, 4.2);
+  const hem = y + Math.max(9, w * 1.45);
+  const arm = w * 0.86;
+  const shirt = `M ${-w * 0.42} ${y} L ${-w} ${y + 0.5} L ${-w - 2.3} ${y + 3} L ${-w - 1.1} ${y + 4.6} L ${-arm} ${y + 3.7} L ${-arm} ${hem} Q 0 ${hem + 0.9} ${arm} ${hem} L ${arm} ${y + 3.7} L ${w + 1.1} ${y + 4.6} L ${w + 2.3} ${y + 3} L ${w} ${y + 0.5} L ${w * 0.42} ${y} Q 0 ${y + 2.6} ${-w * 0.42} ${y} Z`;
+  const id = `m-jersey-${kind}`;
+  const sw = Math.max(1.3, w / 3.2);
+  const stripes = Array.from({ length: Math.ceil((2 * w + 6) / (2 * sw)) + 1 }, (_, i) => -w - 3 + sw * 0.5 + i * 2 * sw);
+  return (
+    <g data-kit={p.pattern}>
+      <clipPath id={id}>
+        <path d={shirt} />
+      </clipPath>
+      <path d={shirt} fill={p.main} />
+      {p.pattern === 'stripes' && (
+        <g clipPath={`url(#${id})`} fill={p.second}>
+          {stripes.map((x) => (
+            <rect key={x.toFixed(2)} x={x} y={y - 1} width={sw} height={hem - y + 3} />
+          ))}
+        </g>
+      )}
+      <g fill="none" stroke={p.trim} strokeWidth={0.7} strokeLinecap="round">
+        <path d={`M ${-w * 0.42} ${y} Q 0 ${y + 2.6} ${w * 0.42} ${y}`} />
+        <path d={`M ${-w - 2.3} ${y + 3} L ${-w - 1.1} ${y + 4.6} M ${w + 2.3} ${y + 3} L ${w + 1.1} ${y + 4.6}`} />
+      </g>
+      <path d={shirt} fill="none" stroke={p.edge} strokeWidth={0.3} strokeLinejoin="round" />
+      <ellipse cx={-w * 0.45} cy={y + 2.6} rx={w * 0.22} ry={0.5} fill="white" opacity={0.35} />
+    </g>
+  );
+}
+
+/** A knitted supporters' scarf in blocks of the kit's colours, with fringed ends. */
+function FootballScarf({ y, r, p }: { y: number; r: number; p: Paint }) {
+  const left = -r - 0.8;
+  const width = 2 * r + 1.6;
+  const n = Math.max(4, Math.round(width / 2));
+  const bw = width / n;
+  const tail = [0, 1, 2, 3];
+  return (
+    <g>
+      {Array.from({ length: n }, (_, i) => (
+        <rect key={i} x={left + i * bw} y={y - 1.4} width={bw + 0.02} height={2.8} fill={i % 2 ? p.second : p.main} />
+      ))}
+      <rect x={left} y={y - 1.4} width={width} height={2.8} rx={0.6} fill="none" stroke={p.edge} strokeWidth={0.25} />
+      <g transform={`translate(${r * 0.35} ${y + 0.6}) rotate(-8)`}>
+        {tail.map((i) => (
+          <rect key={i} x={0} y={i * 1.4} width={2.4} height={1.42} fill={i % 2 ? p.second : p.main} />
+        ))}
+        <rect x={0} y={0} width={2.4} height={5.6} fill="none" stroke={p.edge} strokeWidth={0.2} />
+        <g stroke={p.main} strokeWidth={0.3} strokeLinecap="round">
+          {[0.3, 0.9, 1.5, 2.1].map((x) => (
+            <line key={x} x1={x} y1={5.6} x2={x} y2={6.6} />
+          ))}
+        </g>
+      </g>
+      <ellipse cx={-r * 0.4} cy={y - 0.7} rx={r * 0.32} ry={0.3} fill="white" opacity={0.5} />
+    </g>
+  );
+}
+
+function NeckItem({ item, a, p, kind }: { item: Neckwear; a: Anchor; p?: Paint; kind: MascotKind }) {
   const { neckY: y, neckR: r } = a;
   switch (item) {
     case 'scarf':
-      return <Scarf y={y} r={r} />;
+      return <Scarf y={y} r={r} p={p} />;
     case 'locket':
       return <Locket y={y} r={r} />;
     case 'pearls':
       return <Pearls y={y} r={r} />;
     case 'bowtie':
-      return <BowTie y={y} r={r} />;
+      return <BowTie y={y} r={r} p={p} />;
     case 'tie':
-      return <Necktie y={y} r={r} />;
+      return <Necktie y={y} r={r} p={p} />;
     case 'lei':
       return <Lei y={y} r={r} />;
     case 'bell':
-      return <BellCollar y={y} r={r} />;
+      return <BellCollar y={y} r={r} p={p} />;
     case 'medal':
-      return <Medal y={y} r={r} />;
+      return <Medal y={y} r={r} p={p} />;
     case 'daisyChain':
       return <DaisyChain y={y} r={r} />;
     case 'camera':
-      return <Camera y={y} r={r} />;
+      return <Camera y={y} r={r} p={p} />;
     case 'cape':
-      return <CapeFront y={y} r={r} />;
+      return <CapeFront y={y} r={r} p={p} />;
     case 'cowl':
-      return <Cowl y={y} r={r} />;
+      return <Cowl y={y} r={r} p={p} />;
+    case 'jersey':
+      return <Jersey y={y} r={r} p={p ?? DEFAULT_KIT} kind={kind} />;
+    case 'footballScarf':
+      return <FootballScarf y={y} r={r} p={p ?? DEFAULT_KIT} />;
     default:
       return null;
   }
@@ -821,12 +963,12 @@ function Neck({ item, a }: { item: Neckwear; a: Anchor }) {
 // ─── Layers ─────────────────────────────────────────────────────────────────
 
 /** Anything that sits behind the character (the cape). Drawn before it. */
-export function AccessoriesBehind({ kind, neck }: { kind: MascotKind; neck?: Neckwear }) {
+export function AccessoriesBehind({ kind, neck, accent }: { kind: MascotKind; neck?: Neckwear; accent?: AccessoryColour }) {
   if (neck !== 'cape') return null;
   const a = ANCHORS[kind];
   return (
     <g data-testid="mascot-accessories-behind">
-      <CapeBack y={a.neckY} r={a.neckR} />
+      <CapeBack y={a.neckY} r={a.neckR} p={paintOf(accent)} />
     </g>
   );
 }
@@ -837,18 +979,21 @@ export function Accessories({
   headwear,
   face,
   neck,
+  accent,
 }: {
   kind: MascotKind;
   headwear?: Headwear;
   face?: Facewear;
   neck?: Neckwear;
+  accent?: AccessoryColour;
 }) {
   const a = ANCHORS[kind];
+  const p = paintOf(accent);
   return (
     <g data-testid="mascot-accessories">
-      {neck && <Neck item={neck} a={a} />}
-      {face && <Face item={face} a={a} />}
-      {headwear && <Head item={headwear} a={a} />}
+      {neck && <NeckItem item={neck} a={a} p={p} kind={kind} />}
+      {face && <FaceItem item={face} a={a} p={p} />}
+      {headwear && <Head item={headwear} a={a} p={p} />}
     </g>
   );
 }

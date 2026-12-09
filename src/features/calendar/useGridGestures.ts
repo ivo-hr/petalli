@@ -5,7 +5,9 @@ import { touchClaim } from '../../components/gestures';
 /** Hold this long on a day to start selecting several. */
 export const SELECT_HOLD_MS = 450;
 const MOVE_TOLERANCE = 10;
-const MONTH_SWIPE = 50;
+/** While selecting, holding the finger this close (px) to the top or bottom edge scrolls the calendar. */
+const AUTO_SCROLL_EDGE = 44;
+const AUTO_SCROLL_MAX = 14; // px per frame
 
 export interface DayRange {
   from: IsoDate;
@@ -22,43 +24,70 @@ const dateAt = (x: number, y: number): IsoDate | undefined =>
   (document.elementFromPoint?.(x, y)?.closest('[data-date]') as HTMLElement | null)?.dataset.date as IsoDate | undefined;
 
 /**
- * Gestures on the month grid:
- * - swipe up for the next month, down for the previous one (touch only;
- *   the grid no longer scrolls the page, sideways swipes still change section);
- * - hold a day, then drag: every day between the two is selected, and letting
+ * Gestures on the scrolling calendar (`ref` is the scroller itself):
+ * - vertical swipes scroll it natively;
+ * - hold a day, then drag: every day between the two is selected, across
+ *   months too (dragging near the top or bottom edge scrolls), and letting
  *   go hands the range over (`onSelect`).
  * A tap still opens the day as before.
  */
 export function useGridGestures(
   ref: RefObject<HTMLElement | null>,
-  { onMonth, onSelect, today }: { onMonth: (dir: 1 | -1) => void; onSelect: (dates: IsoDate[]) => void; today: IsoDate },
+  { onSelect, today }: { onSelect: (dates: IsoDate[]) => void; today: IsoDate },
 ): DayRange | null {
   const [range, setRange] = useState<DayRange | null>(null);
-  const handlers = useRef({ onMonth, onSelect, today });
-  handlers.current = { onMonth, onSelect, today };
+  const handlers = useRef({ onSelect, today });
+  handlers.current = { onSelect, today };
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let start: { x: number; y: number; t: number; date?: IsoDate; id: number; touch: boolean } | null = null;
-    let mode: 'pending' | 'select' | 'month' | 'none' = 'none';
+    let start: { x: number; y: number; date?: IsoDate; id: number } | null = null;
+    let mode: 'pending' | 'select' | 'none' = 'none';
     let timer: number | undefined;
     let current: DayRange | null = null;
     let swallowClick = false;
+    let pointerAt: { x: number; y: number } | null = null;
+    let frame = 0;
 
-    const reduce = () => document.documentElement.dataset.motion === 'reduce';
+    const extendTo = (x: number, y: number) => {
+      const date = dateAt(x, y);
+      if (date && current && date !== current.to) {
+        current = { ...current, to: date };
+        setRange(current);
+      }
+    };
+
+    // Scrolls while the finger rests near an edge, faster the closer it gets.
+    const autoScroll = () => {
+      frame = 0;
+      if (mode !== 'select' || !pointerAt) return;
+      const box = el.getBoundingClientRect();
+      const fromTop = pointerAt.y - box.top;
+      const fromBottom = box.bottom - pointerAt.y;
+      const speed = (depth: number) => Math.min(AUTO_SCROLL_MAX, ((AUTO_SCROLL_EDGE - depth) / AUTO_SCROLL_EDGE) * AUTO_SCROLL_MAX);
+      const v = fromTop < AUTO_SCROLL_EDGE ? -speed(fromTop) : fromBottom < AUTO_SCROLL_EDGE ? speed(fromBottom) : 0;
+      if (v !== 0 && box.height > 0) {
+        el.scrollTop += v;
+        extendTo(pointerAt.x, pointerAt.y);
+      }
+      frame = window.requestAnimationFrame(autoScroll);
+    };
+
     const end = () => {
       window.clearTimeout(timer);
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
       start = null;
+      pointerAt = null;
       mode = 'none';
       touchClaim.active = false;
-      el.style.transform = '';
     };
 
     const onDown = (e: PointerEvent) => {
       if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
       const date = (e.target as Element | null)?.closest?.('[data-date]')?.getAttribute('data-date') as IsoDate | undefined;
-      start = { x: e.clientX, y: e.clientY, t: performance.now(), date, id: e.pointerId, touch: e.pointerType !== 'mouse' };
+      start = { x: e.clientX, y: e.clientY, date, id: e.pointerId };
       mode = 'pending';
       swallowClick = false;
       if (date)
@@ -74,32 +103,27 @@ export function useGridGestures(
           } catch {
             /* not supported */
           }
+          if (typeof window.requestAnimationFrame === 'function') frame = window.requestAnimationFrame(autoScroll);
         }, SELECT_HOLD_MS);
     };
 
     const onMove = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
-      const dx = e.clientX - start.x;
-      const dy = e.clientY - start.y;
-      if (mode === 'pending' && Math.hypot(dx, dy) > MOVE_TOLERANCE) {
+      if (mode === 'pending' && Math.hypot(e.clientX - start.x, e.clientY - start.y) > MOVE_TOLERANCE) {
+        // A scroll or a sideways swipe: not ours.
         window.clearTimeout(timer);
-        mode = start.touch && Math.abs(dy) > Math.abs(dx) * 1.2 ? 'month' : 'none';
-        if (mode === 'none') start = null; // sideways: the section swipe's business
+        mode = 'none';
+        start = null;
+        return;
       }
-      if (mode === 'month' && !reduce()) el.style.transform = `translateY(${dy * 0.25}px)`;
       if (mode === 'select') {
-        const date = dateAt(e.clientX, e.clientY);
-        if (date && current && date !== current.to) {
-          current = { ...current, to: date };
-          setRange(current);
-        }
+        pointerAt = { x: e.clientX, y: e.clientY };
+        extendTo(e.clientX, e.clientY);
       }
     };
 
     const onUp = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return end();
-      const dy = e.clientY - start.y;
-      const speed = Math.abs(dy) / Math.max(1, performance.now() - start.t);
       if (mode === 'select' && current) {
         swallowClick = true;
         const dates = rangeDates(current, handlers.current.today);
@@ -107,12 +131,6 @@ export function useGridGestures(
         setRange(null);
         end();
         if (dates.length > 0) handlers.current.onSelect(dates);
-        return;
-      }
-      if (mode === 'month') {
-        swallowClick = true;
-        end();
-        if (Math.abs(dy) > MONTH_SWIPE || (speed > 0.5 && Math.abs(dy) > 25)) handlers.current.onMonth(dy < 0 ? 1 : -1);
         return;
       }
       end();
@@ -123,7 +141,11 @@ export function useGridGestures(
       setRange(null);
       end();
     };
-    // A long press or a swipe shouldn't also count as a tap on the day.
+    // Once selecting, the finger drags the selection, not the calendar.
+    const onTouchMove = (e: TouchEvent) => {
+      if (mode === 'select' && e.cancelable) e.preventDefault();
+    };
+    // A long press shouldn't also count as a tap on the day.
     const onClick = (e: MouseEvent) => {
       if (!swallowClick) return;
       swallowClick = false;
@@ -136,6 +158,7 @@ export function useGridGestures(
     el.addEventListener('pointermove', onMove);
     el.addEventListener('pointerup', onUp);
     el.addEventListener('pointercancel', onCancel);
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
     el.addEventListener('click', onClick, true);
     el.addEventListener('contextmenu', onContextMenu);
     return () => {
@@ -144,6 +167,7 @@ export function useGridGestures(
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointercancel', onCancel);
+      el.removeEventListener('touchmove', onTouchMove);
       el.removeEventListener('click', onClick, true);
       el.removeEventListener('contextmenu', onContextMenu);
     };

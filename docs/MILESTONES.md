@@ -1,5 +1,27 @@
 # Milestone log
 
+## 0.3.4 “bizcocho”: continuous calendar and a bigger garden (2026-12-09) ✅
+
+* **Decisions (asked):** the calendar is one scrolling window of weeks
+  (snapping by week) with a | where each month starts, a title naming the
+  months in view, arrows that jump a month, and drag-select that auto-scrolls
+  across months; accessories on three vertical slot wheels showing the friend
+  wearing each item; the friend type on a horizontal wheel; body colour and a
+  new accessory colour as dropdowns, with plain colour names only (two-tone
+  colours draw football kits, no team names or crests); one editable
+  "Custom" palette.
+* **Delivered:** giraffe, elephant, koala, cat, Amstaff pup and sloth;
+  football shirt, football scarf and face paint; bigger kawaii eyes (face items
+  grow with them); `MascotLook.accent` with `PAINTS` in `accessories.tsx`;
+  `features/settings/FriendPickers.tsx` (SlotWheel, ColourDropdown);
+  `Preferences.customPalette`; Garden, Sunset and Ocean palettes redrawn
+  (Garden further from Petalli, Sunset more orange, Ocean bluer with light
+  coral); `month.ts` week rows replace the month grid; the month swipe is gone
+  (native scrolling).
+* **Tests:** every friend with every item and accessory colour, kits, accent
+  recolouring, custom palette, settings wheels and dropdowns, continuous
+  calendar and cross-month selection.
+
 ## 0.3.0 “buñuelo”: gestures and quality of life (2026-12-01) ✅
 
 * **Decisions (asked):** swipe sideways between sections in the bottom bar's

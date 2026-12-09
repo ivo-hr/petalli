@@ -126,7 +126,7 @@ describe('daily tracking', () => {
     // Happy (#ffe08a) and teary (#97e2f2) blend evenly.
     await waitFor(() => expect(todayCell).toHaveAttribute('data-mood-tint', '#cbe1be'));
     // Days without a mood stay untinted.
-    expect(document.querySelectorAll('[data-mood-tint]')).toHaveLength(todayIso().endsWith('-01') ? 1 : 2);
+    expect(document.querySelectorAll('[data-mood-tint]')).toHaveLength(2);
   });
 
   it('records temperature, LH, medication, sleep, sex and notes', async () => {

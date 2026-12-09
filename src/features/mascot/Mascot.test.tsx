@@ -1,14 +1,22 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { FACEWEAR, HEADWEAR, MASCOT_KINDS, NECKWEAR } from '../../domain/types';
+import { ACCESSORY_COLOURS, FACEWEAR, HEADWEAR, MASCOT_KINDS, NECKWEAR } from '../../domain/types';
 import { vivid } from '../flower/Flower';
 import { MascotAvatar } from './Mascot';
 
 describe('mascots', () => {
   it('draws every garden friend with every head, face and neck item', () => {
+    const n = Math.max(HEADWEAR.length, FACEWEAR.length, NECKWEAR.length);
     for (const kind of MASCOT_KINDS) {
-      for (let i = 0; i < HEADWEAR.length; i++) {
-        const look = { kind, headwear: HEADWEAR[i], face: FACEWEAR[i], neck: NECKWEAR[i] };
+      for (let i = 0; i < n; i++) {
+        const look = {
+          kind,
+          headwear: HEADWEAR[i % HEADWEAR.length],
+          face: FACEWEAR[i % FACEWEAR.length],
+          neck: NECKWEAR[i % NECKWEAR.length],
+          // Every other look in an accessory colour.
+          accent: i % 2 ? ACCESSORY_COLOURS[i % ACCESSORY_COLOURS.length] : undefined,
+        };
         const { container, unmount } = render(<MascotAvatar look={look} />);
         expect(container.querySelector('[data-face="open"]')).not.toBeNull();
         const layer = container.querySelector('[data-testid="mascot-accessories"]');
@@ -18,6 +26,26 @@ describe('mascots', () => {
         unmount();
       }
     }
+  });
+
+  it('draws the football items as kits: striped or plain', () => {
+    const { container, rerender } = render(
+      <MascotAvatar look={{ kind: 'dog', neck: 'jersey', face: 'facePaint', accent: 'redWhiteStripes' }} />,
+    );
+    expect(container.querySelector('[data-kit="stripes"]')).not.toBeNull();
+    rerender(<MascotAvatar look={{ kind: 'dog', neck: 'jersey', accent: 'redYellow' }} />);
+    expect(container.querySelector('[data-kit="plain"]')).not.toBeNull();
+    expect(container.innerHTML).toContain('#d01c2f');
+    // With no accessory colour the kit still draws, in the default colours.
+    rerender(<MascotAvatar look={{ kind: 'cat', neck: 'jersey' }} />);
+    expect(container.querySelector('[data-kit]')).not.toBeNull();
+  });
+
+  it('recolours accessories with the accessory colour, keeps their own colours otherwise', () => {
+    const { container, rerender } = render(<MascotAvatar look={{ kind: 'koala', headwear: 'bow' }} />);
+    expect(container.innerHTML).toContain('#f78fb3');
+    rerender(<MascotAvatar look={{ kind: 'koala', headwear: 'bow', accent: 'mint' }} />);
+    expect(container.innerHTML).toContain('#7fd1a7');
   });
 
   it('still draws looks saved with the old glasses, sunglasses and scarf flags', () => {

@@ -5,7 +5,7 @@ import { showToast } from '../components/Toast';
 /**
  * Registers the service worker (offline use) in the built app, and when a new
  * version has downloaded in the background, offers it in a toast:
- * "Petalli 0.3.0 · buñuelo is ready · Update". Ignoring it is fine too: the
+ * "Petalli 0.3.4 · bizcocho is ready · Update". Ignoring it is fine too: the
  * new version starts the next time the app is fully reopened.
  */
 export function UpdatePrompt() {

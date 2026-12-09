@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://petalli.netlify.app"><strong>Open Petalli</strong></a> ·
-  v0.3.0 “buñuelo” · English &amp; Español
+  v0.3.4 bizcocho · English &amp; Español
 </p>
 
 ---
@@ -74,9 +74,10 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 - Fertile-window estimates always come with a "not contraception" note.
 
 ### 📅 Calendar and 📊 insights
-- A month view with petal markers, 3 cycles of forecast, and a garden of
-  past cycles as mini flowers. Swipe up or down on the month for the next or
-  previous one.
+- A continuous calendar: weeks scroll on without gaps between months, a
+  small | marks where each month starts, and the title names the months in
+  view (“Nov / Dec”). Petal markers, 3 cycles of forecast, and a garden of
+  past cycles as mini flowers.
 - Today's "Next period" card counts down: "in ~5 days", "tomorrow", or how
   late it is.
 - Days with a mood logged take a very soft tint of that mood's colour
@@ -84,10 +85,11 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 - A cycle summary, cycle-length history, gentle symptom patterns (with
   details on request) and neutral "changes over time".
 
-### 🐞 Ten garden friends
+### 🐞 Sixteen garden friends
 - Ladybug, bee, caterpillar, butterfly, beetle, snail, frog, dragonfly,
-  hedgehog and shell duck.
-- **Expressive:** they blink with big shiny eyes, smile ^‿^ when you log, and
+  hedgehog, shell duck, giraffe, elephant, koala, cat, Amstaff pup and sloth,
+  picked on a sideways slot wheel.
+- **Expressive:** they blink with big, shiny kawaii eyes, smile ^‿^ when you log, and
   fall asleep at night.
 - **They arrive in character:** winged friends fly in, the frog, hedgehog and
   shell duck hop in, the rest crawl in. Tap the title pill to send your
@@ -98,21 +100,28 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 - **Favourite lines:** press and hold a greeting to favourite it (pink
   outline and a tiny heart). Favourites come up twice as often, but only when
   they still fit the moment. Hold again to remove it.
-- **36 accessories,** one from each group at a time, in a single
-  Accessories dropdown:
+- **39 accessories,** one from each group at a time, picked on three
+  vertical slot wheels that show your friend wearing each one:
   - **Head:** bow, flower clip, flower crown, tiny hat, beanie, headphones,
     straw sun hat, witch hat, tiara, halo, leaf sprout and propeller cap;
   - **Face:** round glasses, sport sunglasses, heart sunglasses, aviators,
     monocle, swim goggles, masquerade mask, superhero mask, sleep mask,
-    curly moustache, heart stickers and bandit bandana;
+    curly moustache, heart stickers, bandit bandana and football face paint;
   - **Neck:** scarf, heart locket, pearl necklace, bow tie, necktie, flower
-    lei, bell collar, gold medal, daisy chain, little camera, mini cape and
-    knitted cowl.
+    lei, bell collar, gold medal, daisy chain, little camera, mini cape,
+    knitted cowl, football shirt and football scarf.
+- **Colour dropdowns:** one for your friend's body and one for the
+  accessories. The accessory colour repaints everything where it makes sense
+  (pearls, daisies and gold stay as they are). The two-tone colours turn the
+  football shirt, scarf and face paint into kits: plain or striped, with
+  trim (just the colours, no names or crests).
 
 ### 🎨 Look and feel
 - **Themes:** light, dark, or follow the system.
-- **Palettes:** Petalli (from the logo), Garden, Sunset, Ocean, Meadow,
-  Sakura (all pinks), Aforne (the colours of paella) and High contrast.
+- **Palettes:** Petalli (from the logo), Garden (cottage garden), Sunset
+  (orange dusk), Ocean (blues and light coral), Meadow, Sakura (all pinks),
+  Aforne (the colours of paella), High contrast, and **Custom**: pick your
+  own colour for every phase.
 - **Languages:** English and Spanish. The Spanish copy uses feminine forms.
 - **Swipe gestures:** swipe sideways to move between Today, Calendar,
   Insights and Settings (the bottom bar's order), and drag the day sheet or
@@ -247,6 +256,7 @@ docs/           architecture, security, cloud setup, milestone log
 | 36 accessories, Sakura and Aforne palettes, favourite lines, bigger friend on the flower | ✅ done (v0.2.9 “arròs”) |
 | Custom mood faces, mood-tinted calendar, deletable custom symptoms, no zoom when adding a pill | ✅ done (v0.2.10) |
 | Swipe gestures, multi-day editing, pinned pills, undo, offline app, update toast, shortcuts, grouped Settings | ✅ done (v0.3.0 “buñuelo”) |
+| Continuous calendar, six new friends, slot-wheel accessories, accessory colour and football kits, kawaii eyes, custom palette | ✅ done (v0.3.4 bizcocho) |
 | M7 Production: app lock, persistent storage, performance, accessibility and security audits, cross-browser testing | next |
 
 ## Contact and security

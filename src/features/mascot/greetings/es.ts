@@ -235,6 +235,42 @@ export const greetingsEs: GreetingBank = {
       '{name} chapotea en un charquito 💦',
       '{name} te saluda con un cuac muy pequeñito 👋',
     ],
+    giraffe: [
+      '{name} ve todo el jardín desde ahí arriba 🦒',
+      '{name} ha mordisqueado la hoja más alta, solo una 🌿',
+      '{name} se ha agachado del todo para saludarte 👋',
+      '{name} está contando sus manchas: ¡muchísimas! ✨',
+    ],
+    elephant: [
+      '{name} se acordó de saludarte (los elefantes nunca olvidan) 🐘',
+      '{name} ha regado la flor con la trompa, con mimo 💦',
+      '{name} mueve las orejas como un abanico 🌬️',
+      '{name} ha hecho un trompetazo muy pequeñito 🎺',
+    ],
+    koala: [
+      '{name} abraza el tallo como si fuera un eucalipto 🐨',
+      '{name} acaba de despertarse de su quinta siesta 😴',
+      '{name} dice que hoy las hojas huelen de maravilla 🌿',
+      '{name} tiene el pelo más suave que nunca ☁️',
+    ],
+    cat: [
+      '{name} se ha acurrucado en un rincón soleado de pétalos ☀️',
+      '{name} ronronea muy bajito 🐱',
+      '{name} ha tirado una gota de rocío de una hoja, a propósito 💧',
+      '{name} se ha estirado mucho y ha bostezado un poquito 😺',
+    ],
+    dog: [
+      '{name} mueve la cola con todo el cuerpo 🐶',
+      '{name} te ha traído un palito. Es un pétalo 🌸',
+      '{name} se ha sentado muy formal y espera una caricia 🐾',
+      '{name} ha olido todas las flores y la tuya es su favorita 💗',
+    ],
+    sloth: [
+      '{name} te saluda… muy… despacito 🦥',
+      '{name} se ha pasado el día colgando de una rama por aquí 🌿',
+      '{name} dice que nunca hay prisa 💤',
+      '{name} te da el abrazo más lento y calentito 🤗',
+    ],
   },
   outfit: {
     bow: [
@@ -416,6 +452,21 @@ export const greetingsEs: GreetingBank = {
       '{name} se ha acurrucado en su cuello de punto 🧶',
       '{name} dice que el cuello de punto es como un abracito 🤗',
       '{name} tejió el cuello punto a punto 🧶',
+    ],
+    jersey: [
+      '{name} lleva su camiseta de fútbol con orgullo ⚽',
+      '{name} dice que hoy se juega en casa 🏟️',
+      '{name} ha ensayado un baile de celebración pequeñito ⚽',
+    ],
+    footballScarf: [
+      '{name} ondea su bufanda bien alto 🧣',
+      '{name} ha cantado el himno entero, bajito ⚽',
+      '{name} se da dos vueltas a la bufanda para que traiga suerte 🧣',
+    ],
+    facePaint: [
+      '{name} se ha pintado la cara para el partido 🎨',
+      '{name} tiene muchas ganas de animar, mofletes incluidos ⚽',
+      '{name} se ha mirado la pintura en una gota de rocío 💧',
     ],
   },
   weekend: [

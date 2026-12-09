@@ -32,26 +32,51 @@ describe('calendar gestures', () => {
     window.history.replaceState(null, '', '/calendar');
   });
 
-  it('swipes up for the next month and down for the previous one', async () => {
+  it('runs the months together in one continuous calendar', async () => {
     render(<App />);
     const grid = await screen.findByTestId('month-grid');
-    await act(async () => {}); // let the grid's gesture listeners attach
-    const title = () => screen.getByRole('heading', { level: 2, name: /\d{4}/ }).textContent;
+    // Whole weeks only: every row has seven days, with no empty cells between months.
+    const rows = grid.querySelectorAll('[data-week]');
+    expect(rows.length).toBeGreaterThan(6);
+    for (const row of rows) expect(row.querySelectorAll('[data-date]')).toHaveLength(7);
+    // Each month's 1st carries the "|" marker.
+    const firsts = [...grid.querySelectorAll('[data-testid="month-start"]')].map(
+      (m) => m.closest('[data-date]')!.getAttribute('data-date')!,
+    );
+    expect(firsts.length).toBeGreaterThan(0);
+    for (const d of firsts) expect(d.endsWith('-01')).toBe(true);
+
+    // The arrows move a month at a time; the header names the months in view.
+    const title = () => screen.getByTestId('calendar-title').textContent;
     const now = title();
-    const day = grid.querySelector('[data-date]')!;
-    pointer(day, 'pointerdown', 100, 400);
-    pointer(day, 'pointermove', 102, 340);
-    pointer(day, 'pointerup', 102, 300);
+    expect(now).toMatch(/\d{4}/);
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
     await waitFor(() => expect(title()).not.toBe(now));
-    const next = title();
-    expect(grid.firstElementChild?.nextElementSibling).toHaveClass('anim-slide-from-below');
-    pointer(grid.querySelector('[data-date]')!, 'pointerdown', 100, 300);
-    pointer(grid.querySelector('[data-date]')!, 'pointermove', 100, 360);
-    pointer(grid.querySelector('[data-date]')!, 'pointerup', 100, 400);
-    await waitFor(() => expect(title()).toBe(now));
-    expect(next).not.toBe(now);
-    // No day card opened by the swipes.
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Today' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Today' })).toBeNull());
+    expect(cell(todayIso())).not.toBeNull();
+    expect(title()).toBe(now);
+  });
+
+  it('hold and drag selects across the end of a month', async () => {
+    const lastMonth = addDays(`${todayIso().slice(0, 7)}-01`, -1); // last day of last month
+    const from = addDays(lastMonth, -1);
+    const to = addDays(lastMonth, 2); // the 2nd of this month (never in the future after the 2nd)
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Previous month' }));
+    await waitFor(() => expect(cell(from)).not.toBeNull());
+    await act(async () => {});
+    document.elementFromPoint = () => cell(to);
+    pointer(cell(from), 'pointerdown', 50, 50);
+    await new Promise((r) => setTimeout(r, 520)); // hold
+    pointer(cell(from), 'pointermove', 250, 50);
+    expect(document.querySelectorAll('[data-in-range]').length).toBe(
+      [from, addDays(from, 1), addDays(from, 2), to].filter((d) => d <= todayIso()).length,
+    );
+    pointer(cell(from), 'pointerup', 250, 50);
+    delete (document as { elementFromPoint?: unknown }).elementFromPoint;
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 
   it('hold and drag selects a range of days and edits them together', async () => {
