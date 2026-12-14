@@ -16,9 +16,9 @@ import { GlassCard } from '../../components/ui';
 import { MoodIcon } from '../day/MoodIcon';
 import { CycleLengthChart } from './CycleLengthChart';
 
-function Card({ title, children, testId }: { title: string; children: ReactNode; testId?: string }) {
+function Card({ title, children, testId, tour }: { title: string; children: ReactNode; testId?: string; tour?: string }) {
   return (
-    <GlassCard data-testid={testId}>
+    <GlassCard data-testid={testId} data-tour={tour}>
       <h2 className="mb-3 font-bold">{title}</h2>
       {children}
     </GlassCard>
@@ -48,7 +48,7 @@ export function InsightsScreen({ data }: { data: CycleData }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card title={t('insights.summary')} testId="insights-summary">
+      <Card title={t('insights.summary')} testId="insights-summary" tour={summary.count === 0 ? 'insights-empty' : 'insights'}>
         {summary.count === 0 ? (
           <p className="text-sm text-ink-soft">{t('insights.empty')}</p>
         ) : (

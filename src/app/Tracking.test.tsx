@@ -8,7 +8,7 @@ import { App } from './App';
 beforeEach(async () => {
   await repo.deleteEverything();
   window.history.replaceState(null, '', '/');
-  await repo.savePrefs({ onboarded: true, locale: 'en', tempUnit: 'C' });
+  await repo.savePrefs({ onboarded: true, locale: 'en', tempUnit: 'C', tourSeen: 1 }); // no tour offer toast
   await repo.addPeriodStart(addDays(todayIso(), -6), 'user');
 });
 
@@ -103,7 +103,8 @@ describe('daily tracking', () => {
     expect(await screen.findByText('Back pain')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Delete Back pain' }));
     await waitFor(() => expect(screen.queryByText('Back pain')).toBeNull());
-    expect(screen.queryByRole('button', { name: /Show|Hide/ })).toBeNull();
+    // No show/hide toggle for deleted ones (the guided tour's buttons aren't one).
+    expect(screen.queryAllByRole('button', { name: /Show|Hide/ }).filter((b) => !/guided tour/.test(b.getAttribute('aria-label') ?? b.textContent ?? ''))).toEqual([]);
     expect((await todayLog())?.customSymptoms).toEqual([back.id]);
 
     // The day that logged it still shows it; a day without it no longer offers it.

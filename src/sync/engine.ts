@@ -1,4 +1,4 @@
-import type { CustomSymptom, CycleEvent, DailyLog, Preferences } from '../domain/types';
+import type { CustomSymptom, CycleEvent, DailyLog, Preferences, SavedTip } from '../domain/types';
 import type { PetalliDB, PendingChange, SyncKey, SyncKind, SyncState } from '../db/db';
 import { markPending, newId } from '../db/repositories';
 import {
@@ -42,6 +42,14 @@ export class AccountMismatchError extends Error {
 
 const PAGE = 500;
 const INSERT_CHUNK = 100;
+
+/**
+ * Record kinds added after the first cloud schema. Until the matching SQL
+ * migration runs (0003 for saved tips), the cloud rejects them with a check
+ * violation: they then wait on this device, and everything else still syncs.
+ */
+const NEWER_KINDS: ReadonlySet<SyncKind> = new Set(['saved_tip']);
+const isCheckViolation = (e: unknown) => (e as { code?: string } | null)?.code === '23514';
 /**
  * Revisions come from one global sequence, and concurrent writers can commit
  * slightly out of order. Re-reading a short window behind the cursor catches
@@ -79,7 +87,7 @@ export function createSyncEngine(db: PetalliDB, remote: RemoteStore) {
 
   /** Queues every local record for upload (first sync of this device with an account). */
   async function enqueueAll(): Promise<void> {
-    await db.transaction('rw', [db.dailyLogs, db.logMeta, db.cycleEvents, db.customSymptoms, db.prefs, db.pending], async () => {
+    await db.transaction('rw', [db.dailyLogs, db.logMeta, db.cycleEvents, db.customSymptoms, db.prefs, db.savedTips, db.pending], async () => {
       const dates = new Set([
         ...(await db.dailyLogs.toCollection().primaryKeys()),
         ...(await db.logMeta.toCollection().primaryKeys()),
@@ -89,6 +97,7 @@ export function createSyncEngine(db: PetalliDB, remote: RemoteStore) {
       for (const id of await db.customSymptoms.toCollection().primaryKeys())
         await markPending(db, 'custom_symptom', id);
       if (await db.prefs.get('prefs')) await markPending(db, 'prefs', 'prefs');
+      for (const id of await db.savedTips.toCollection().primaryKeys()) await markPending(db, 'saved_tip', id);
     });
   }
 
@@ -132,7 +141,7 @@ export function createSyncEngine(db: PetalliDB, remote: RemoteStore) {
     const localId = p.key.slice(p.kind.length + 1);
     await db.transaction(
       'rw',
-      [db.dailyLogs, db.logMeta, db.cycleEvents, db.customSymptoms, db.prefs, db.pending, db.syncRecords],
+      [db.dailyLogs, db.logMeta, db.cycleEvents, db.customSymptoms, db.prefs, db.savedTips, db.pending, db.syncRecords],
       async () => {
         const pending = await db.pending.get(p.key);
         let localAhead = false;
@@ -170,13 +179,34 @@ export function createSyncEngine(db: PetalliDB, remote: RemoteStore) {
             else await table.put(p.data as CycleEvent & CustomSymptom);
           }
           localAhead = winner === 'local';
+        } else if (p.kind === 'saved_tip') {
+          // Per tip: the latest save or unsave wins (an unsave is a tombstone).
+          const local = await db.savedTips.get(localId);
+          const localTime = pending?.deletedAt ?? local?.updatedAt;
+          const winner = latestWins(localTime, !local, p.updatedAt ?? 0, p.data === null);
+          if (winner === 'remote') {
+            if (p.data === null) await db.savedTips.delete(localId);
+            else {
+              const t = p.data as SavedTip;
+              await db.savedTips.put({ tipId: localId, savedAt: t.savedAt, updatedAt: t.updatedAt });
+            }
+          }
+          localAhead = winner === 'local';
         } else if (p.kind === 'prefs' && p.data) {
           const remotePrefs = p.data as Preferences;
           const local = await db.prefs.get('prefs');
           // A device joining an account adopts the account's settings once.
           const winner = initial ? 'remote' : latestWins(local?.updatedAt, false, p.updatedAt ?? 0, false);
           if (winner === 'remote')
-            await db.prefs.put({ ...local, ...remotePrefs, id: 'prefs', onboarded: true });
+            await db.prefs.put({
+              ...local,
+              ...remotePrefs,
+              id: 'prefs',
+              onboarded: true,
+              // Joining an existing garden: its tour state, not the one onboarding just saved
+              // (absent means "had Petalli before the tour": offered with a toast, never auto-started).
+              ...(initial ? { tourSeen: remotePrefs.tourSeen } : {}),
+            });
           localAhead = winner === 'local';
         }
 
@@ -244,6 +274,10 @@ export function createSyncEngine(db: PetalliDB, remote: RemoteStore) {
         const prefs = await db.prefs.get('prefs');
         return prefs ? { ...base, data: prefs, updatedAt: prefs.updatedAt } : null;
       }
+      case 'saved_tip': {
+        const t = await db.savedTips.get(entry.localId);
+        return { ...base, data: t ?? null, updatedAt: t?.updatedAt ?? entry.deletedAt ?? entry.changedAt };
+      }
     }
   }
 
@@ -288,11 +322,21 @@ export function createSyncEngine(db: PetalliDB, remote: RemoteStore) {
     let pushed = 0;
     let conflicts = 0;
     let insertConflicts = 0;
-    for (let i = 0; i < inserts.length; i += INSERT_CHUNK) {
-      const chunk = inserts.slice(i, i + INSERT_CHUNK);
-      const done = new Map(
-        (await remote.insert(chunk.map((c) => c.rec), deviceId)).map((r) => [r.recordId, r.serverRev]),
-      );
+    // Newer kinds go in their own batches, so a cloud that doesn't know them yet can't block the rest.
+    const core = inserts.filter((x) => !NEWER_KINDS.has(x.entry.kind));
+    const newer = inserts.filter((x) => NEWER_KINDS.has(x.entry.kind));
+    const chunks: { chunk: typeof inserts; optional: boolean }[] = [];
+    for (let i = 0; i < core.length; i += INSERT_CHUNK) chunks.push({ chunk: core.slice(i, i + INSERT_CHUNK), optional: false });
+    for (let i = 0; i < newer.length; i += INSERT_CHUNK) chunks.push({ chunk: newer.slice(i, i + INSERT_CHUNK), optional: true });
+    for (const { chunk, optional } of chunks) {
+      let inserted;
+      try {
+        inserted = await remote.insert(chunk.map((c) => c.rec), deviceId);
+      } catch (e) {
+        if (optional && isCheckViolation(e)) continue; // stays pending until the migration runs
+        throw e;
+      }
+      const done = new Map(inserted.map((r) => [r.recordId, r.serverRev]));
       for (const { entry, rec } of chunk) {
         const rev = done.get(rec.recordId);
         if (rev === undefined) {

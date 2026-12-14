@@ -7,9 +7,10 @@ const MOVE_TOLERANCE = 10;
 /**
  * Press-and-hold on a button. Returns handlers to spread on it; the click
  * that follows a long press is swallowed, so a hold never also toggles.
- * Pass `undefined` to turn it off.
+ * Pass `undefined` to turn it off. `haptic: false` skips the little buzz
+ * (e.g. with reduced motion).
  */
-export function useLongPress(onLongPress: (() => void) | undefined) {
+export function useLongPress(onLongPress: (() => void) | undefined, { haptic = true }: { haptic?: boolean } = {}) {
   const timer = useRef<number | undefined>(undefined);
   const start = useRef<{ x: number; y: number } | null>(null);
   const held = useRef(false);
@@ -32,7 +33,7 @@ export function useLongPress(onLongPress: (() => void) | undefined) {
       timer.current = window.setTimeout(() => {
         timer.current = undefined;
         held.current = true;
-        navigator.vibrate?.(15);
+        if (haptic) navigator.vibrate?.(15);
         action.current?.();
       }, LONG_PRESS_MS);
     },

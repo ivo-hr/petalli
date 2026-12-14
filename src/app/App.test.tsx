@@ -33,7 +33,9 @@ describe('App', () => {
     expect(await screen.findByText('Day 10')).toBeInTheDocument();
     expect(screen.getByText('Low confidence')).toBeInTheDocument();
     const prefs = await repo.getPrefs();
-    expect(prefs).toMatchObject({ onboarded: true, mascot: { kind: 'bee' } });
+    expect(prefs).toMatchObject({ onboarded: true, mascot: { kind: 'bee' }, tourSeen: 0 });
+    // First time in the main app: the guided tour starts by itself.
+    expect(await screen.findByRole('dialog', { name: 'Petalli guided tour' }, { timeout: 3000 })).toBeInTheDocument();
   });
 
   it('skipping the date leaves a seed that blooms once a period is logged', async () => {

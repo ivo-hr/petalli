@@ -34,6 +34,18 @@ const ITEMS: { to: Route; label: MessageKey; icon: ReactNode }[] = [
     ),
   },
   {
+    to: '/wellness',
+    label: 'nav.wellness',
+    icon: (
+      // A speech bubble with a leaf: the garden friend's tips.
+      <g>
+        <path d="M12 3.5c4.9 0 8.5 3.2 8.5 7.3s-3.6 7.3-8.5 7.3c-.9 0-1.8-.1-2.6-.3L5 20.3l1-3.9c-1.6-1.3-2.5-3.2-2.5-5.6 0-4.1 3.6-7.3 8.5-7.3z" />
+        <path d="M9 13.2c0-3 2.2-4.8 6-4.9-.1 3.8-1.9 6-4.9 6-.4 0-.8-.1-1.1-.2z" fill="white" />
+        <path d="M9.2 13.3l2.6-2.4" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" fill="none" />
+      </g>
+    ),
+  },
+  {
     to: '/settings',
     label: 'nav.settings',
     icon: (
@@ -51,7 +63,8 @@ export function BottomNav({ route, navigate }: { route: Route; navigate: (r: Rou
   return (
     <nav
       aria-label="Petalli"
-      className="glass glass-strong fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-around rounded-full px-2 py-1.5"
+      data-tour="bottom-nav"
+      className="glass glass-strong fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-around rounded-full px-1 py-1.5"
     >
       {ITEMS.map((item) => {
         const active = route === item.to;
@@ -64,14 +77,14 @@ export function BottomNav({ route, navigate }: { route: Route; navigate: (r: Rou
               e.preventDefault();
               navigate(item.to);
             }}
-            className={`flex min-w-16 flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition ${
+            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-0.5 py-1.5 text-[11px] font-bold transition ${
               active ? 'bg-white text-leaf-deep shadow-sm' : 'text-ink-soft hover:text-ink'
             }`}
           >
             <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden="true">
               {item.icon}
             </svg>
-            {t(item.label)}
+            <span className="max-w-full truncate">{t(item.label)}</span>
           </a>
         );
       })}

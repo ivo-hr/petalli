@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { CustomSymptom, CycleEvent, DailyLog, Preferences } from '../domain/types';
+import type { CustomSymptom, CycleEvent, DailyLog, Preferences, SavedTip } from '../domain/types';
 import type { CycleModel } from '../domain/engine';
 
 export interface ModelSnapshot extends CycleModel {
@@ -9,7 +9,7 @@ export interface ModelSnapshot extends CycleModel {
 }
 
 /** Kinds of records that sync. The model snapshot is derived and never synced. */
-export type SyncKind = 'daily_log' | 'cycle_event' | 'custom_symptom' | 'prefs';
+export type SyncKind = 'daily_log' | 'cycle_event' | 'custom_symptom' | 'prefs' | 'saved_tip';
 
 /** Local key of a syncable record: `${kind}:${localId}`. */
 export type SyncKey = `${SyncKind}:${string}`;
@@ -66,6 +66,7 @@ export class PetalliDB extends Dexie {
   pending!: EntityTable<PendingChange, 'key'>;
   syncRecords!: EntityTable<SyncRecord, 'key'>;
   syncState!: EntityTable<SyncState, 'id'>;
+  savedTips!: EntityTable<SavedTip, 'tipId'>;
 
   // 'floue' is the app's former name; renaming the database would orphan everyone's local data.
   constructor(name = 'floue') {
@@ -84,6 +85,11 @@ export class PetalliDB extends Dexie {
       pending: 'key',
       syncRecords: 'key',
       syncState: 'id',
+    });
+    // v3 (0.4.0): saved Wellness tips, one row per tip id. A new table only:
+    // nothing existing changes, so upgrading touches no one's data.
+    this.version(3).stores({
+      savedTips: 'tipId',
     });
   }
 }

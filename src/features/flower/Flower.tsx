@@ -12,6 +12,8 @@ export interface FlowerProps {
   days: readonly DayInfo[];
   colors: Record<PhaseKey, string>;
   selectedDate?: IsoDate;
+  /** Guided-tour marker (data-tour). */
+  tour?: string;
   onSelectDay?: (day: DayInfo) => void;
   mascot?: { look: MascotLook; mood?: Exclude<MascotMood, 'crawling'> };
   /** false = decorative thumbnail (no buttons, hidden from assistive tech). */
@@ -110,6 +112,7 @@ export function Flower({
   className,
   interactive = true,
   loggedDates,
+  tour,
 }: FlowerProps) {
   const { t, intlLocale } = useI18n();
   const uid = useId().replace(/:/g, '');
@@ -193,6 +196,7 @@ export function Flower({
     <svg
       viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
       className={className}
+      data-tour={tour}
       role={interactive ? 'group' : undefined}
       aria-hidden={interactive ? undefined : true}
       aria-label={

@@ -17,6 +17,7 @@ strategy and roadmap. It is kept up to date at the end of every milestone.
 | Visual style | "Soft aero": pastel botanical, frosted-glass cards, subtle gloss, sky→mint gradient. |
 | Week start | Follows the locale, overridable in Settings. |
 | Source control | Local git only for now; no remote. |
+| Mascot and health (0.4.0) | The garden friend is decorative and never conveys medical information, **with one exception: on the Wellness screen it says general wellness tips**. It never diagnoses, never comments on what a symptom means, and its expression never reacts to symptoms. "When to get help" notes and precautions sit in a plain "Safety" fold at the end of the tip's More, not the friend's voice. The greeting bank keeps the old rule. |
 
 ## 1. Architecture overview
 
@@ -74,11 +75,14 @@ petalli/
 │  │  ├─ calendar/            Calendar / history
 │  │  ├─ insights/            Insights
 │  │  ├─ settings/            Settings
+│  │  ├─ wellness/            Wellness chat: buttons, bubbles, saved tips, lazy content
+│  │  ├─ tour/                guided tour: steps, spotlight, narrator, "?" bubble
 │  │  └─ onboarding/          First-run flow
 │  ├─ domain/
 │  │  ├─ dates.ts             timezone-safe ISO-date helpers (YYYY-MM-DD)
 │  │  ├─ types.ts             observation & preference types
-│  │  └─ engine/              prediction engine (pure)
+│  │  ├─ engine/              prediction engine (pure)
+│  │  └─ wellness/            tip engine (pure) + content/ (bundled tips database)
 │  ├─ db/                     Dexie schema, migrations, repositories
 │  ├─ i18n/                   en.ts, es.ts, provider, hook
 │  ├─ hooks/                  shared hooks (useToday, useReducedMotion, useCycleModel)
@@ -143,6 +147,12 @@ interface Preferences {            // table: prefs, PK: 'prefs' (singleton)
   updatedAt: number;
 }
 
+interface SavedTip {               // table: savedTips, PK: tipId (Dexie v3, 0.4.0)
+  tipId: string;                   // only the id: text always comes from the bundled content
+  savedAt: number;
+  updatedAt: number;               // sync: latest save or unsave wins, per tip
+}
+
 interface ModelSnapshot { ... }    // table: modelSnapshots — see §4.4
 interface SyncMeta { ... }         // table: syncMeta — M6
 ```
@@ -165,7 +175,7 @@ Health data is end-to-end encrypted, so the server stores opaque records:
 create table public.encrypted_records (
   user_id     uuid not null references auth.users(id) on delete cascade,
   record_id   text not null,          -- hashed/opaque id (no dates in clear text)
-  kind        text not null,          -- 'daily_log' | 'cycle_event' | 'prefs' | 'snapshot' | 'custom_symptom'
+  kind        text not null,          -- 'daily_log' | 'cycle_event' | 'prefs' | 'custom_symptom' | 'saved_tip' (0003)
   ciphertext  bytea not null,         -- AES-GCM(payload)
   iv          bytea not null,
   key_version int  not null,
@@ -288,6 +298,57 @@ compute `inputHash` → recompute only if the hash or `modelVersion` differ →
 persist. Snapshots are a cache, never the source of truth; deleting them is
 always safe. A `MIGRATIONS` map keyed by model version handles algorithm
 upgrades by recomputing.
+
+## 4b. Wellness tips (0.4.0)
+
+The garden friend gives cycle-aware wellness tips as chat bubbles. Four
+buttons (Food, Move, Comfort, Calm), nothing to type.
+
+* **Content** ships with the app in `src/domain/wellness/content/`: `sources`,
+  `foods` and `tips` tables with stable ids (never reused; withdrawn tips go
+  to `retiredTipIds`), both languages side by side in each tip, and
+  `CONTENT_VERSION`. It's loaded with `import()` the first time the screen
+  asks for a tip, so it's its own chunk (about 49 kB, 17 kB gzipped),
+  precached for offline like every built file. No fetching, no content API.
+* **Rules enforced by `content.test.ts`:** both languages, real sources and
+  foods, food tips with vegan and vegetarian options and allergens derived
+  from the foods table, movement tips with duration, difficulty and when to
+  stop, no certainty words, no USDA, NHS, BEDCA or A.D.A.M. pages.
+* **Engine** (`src/domain/wellness/pick.ts`, pure and deterministic):
+  safety filter first (retired tips, `avoidWhen`), then logged symptoms (100),
+  moods (60), energy (40) and the estimated phase (10); fresh tips before
+  repeats; a stable hash of tip id + date breaks ties. The context
+  (`context.ts`) is today's log, else the two days before. "When to get
+  help" notes (`safety.ts`) join a tip only when their trigger was logged;
+  they sit with the precautions in a "Safety" fold at the end of the tip's More.
+* **Saved tips:** Dexie v3 `savedTips` table, synced as their own encrypted
+  kind `saved_tip` (migration `0003`); included in backups.
+* **Screen:** the user's own friend, cropped from the bust up (`MascotBust`),
+  talks while a tip types out; the chat lives for the session only.
+
+## 4c. Guided tour (0.4.0)
+
+A short tour of where everything is, narrated by the user's own friend
+(`MascotBust`, or a small avatar when space is tight).
+
+* **Steps** are data (`src/features/tour/steps.ts`): screen, `data-tour`
+  target, optional fallback target and wording, gesture, and a `when`
+  condition. Reorder or add stops there; mark new targets with `data-tour`.
+* **Spotlight** (`spotlight.ts`): finds the target once the screen has
+  rendered (falls back after a moment, or shows no spotlight), scrolls it
+  just below the top, and tracks it on resize, scroll and rotation. The
+  narrator goes below or above it, never over it.
+* **It never changes data**: a full-screen layer swallows taps; swipes are
+  off because a dialog is open; screen changes replace the history entry;
+  at the end it returns to the starting screen, scroll and focus.
+* **When it shows**: `Preferences.tourSeen` (optional field, synced with the
+  prefs row, no schema change). Onboarding saves `0` → the tour starts once
+  on Today. Absent (had Petalli before, or restored a garden) → a one-time
+  "new" toast that waits for other toasts. Finishing, skipping or being
+  offered it stores `TOUR_VERSION`. A device joining an existing account
+  adopts that account's `tourSeen`, because onboarding saves before sign-in.
+  Replay: the "?" bubble beside the title pill on Settings, or Settings ›
+  About.
 
 ## 5. Privacy and security strategy
 

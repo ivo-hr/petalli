@@ -199,6 +199,16 @@ see your own rows) and the delete-my-data functions.
      **Run this query**.
    * If you get any red error, copy the error text and send it to me.
 
+### 2.3b Saved Wellness tips (0.4.0 and later)
+
+Petalli 0.4.0 syncs saved Wellness tips as a new kind of encrypted record.
+Run `supabase/migrations/0003_saved_tip_kind.sql` once, the same way as
+above, **before** deploying 0.4.0. It only widens the list of allowed record
+kinds; no table, rule or data changes. Expected result: **"Success. No rows
+returned"** (the `drop constraint if exists` line may trigger the
+"destructive operations" warning: it's safe, click **Run this query**).
+Until it runs, saved tips stay on the device and the rest of sync works as usual.
+
 ### 2.4 Check the tables
 
 1. Open **Table Editor** in the left sidebar.
@@ -592,6 +602,7 @@ the messages really come from Petalli.
 - [ ] Client secret stored in a password manager only
 
 **Petalli**
+- [ ] `0003_saved_tip_kind.sql` ran (saved Wellness tips sync, 0.4.0+)
 - [ ] `.env.local` contains the Project URL and the **publishable/anon** key (not secret/service_role)
 
 **Notifications (Part 7)**

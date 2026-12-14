@@ -1,5 +1,5 @@
 import { isIsoDate } from '../domain/dates';
-import type { CustomSymptom, CycleEvent, DailyLog, Preferences } from '../domain/types';
+import type { CustomSymptom, CycleEvent, DailyLog, Preferences, SavedTip } from '../domain/types';
 
 // Stored identifier from when the app was called Floue: kept so existing backups still import.
 export const BACKUP_FORMAT = 'floue-backup';
@@ -13,6 +13,8 @@ export interface Backup {
   cycleEvents: CycleEvent[];
   customSymptoms: CustomSymptom[];
   prefs: Preferences | null;
+  /** Saved Wellness tips (0.4.0+). Optional, so older backups still import. */
+  savedTips?: SavedTip[];
 }
 
 export function createBackup(
@@ -48,6 +50,13 @@ export function parseBackup(text: string): Backup {
     if (!isObj(c) || typeof c.id !== 'string' || typeof c.label !== 'string')
       throw new BackupError('bad custom symptom');
   if (prefs !== null && (!isObj(prefs) || prefs.id !== 'prefs')) throw new BackupError('bad prefs');
+  const { savedTips } = raw;
+  if (savedTips !== undefined) {
+    if (!Array.isArray(savedTips)) throw new BackupError('bad saved tips');
+    for (const t of savedTips)
+      if (!isObj(t) || typeof t.tipId !== 'string' || t.tipId.length > 100 || typeof t.savedAt !== 'number')
+        throw new BackupError('bad saved tip');
+  }
   return raw as unknown as Backup;
 }
 

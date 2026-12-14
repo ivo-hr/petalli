@@ -1,6 +1,9 @@
 import { useI18n } from '../../i18n/i18n';
 import { GlassCard, Logo } from '../../components/ui';
-import { AUTHOR, DEDICATION, REPO_URL, VERSION_LABEL } from '../../app/about';
+import { AUTHOR, DEDICATION, RELEASE_NAME, REPO_URL, VERSION_LABEL } from '../../app/about';
+import { ReleaseArt } from '../../app/releaseArt';
+import { TipSources } from './TipSources';
+import { startTour } from '../tour/useTour';
 
 /** Settings → About: version, where to reach the author, and a dedication. */
 export function AboutSection() {
@@ -12,6 +15,11 @@ export function AboutSection() {
         <h2 id="about-title" className="text-lg font-extrabold">
           {t('settings.about')}
         </h2>
+        <ReleaseArt
+          name={RELEASE_NAME}
+          label={t('about.releaseArt', { name: RELEASE_NAME })}
+          className="mx-auto my-1 size-16 drop-shadow-sm"
+        />
         <p className="text-sm text-ink-soft" data-testid="app-version">
           {t('about.version', { version: VERSION_LABEL })}
         </p>
@@ -28,6 +36,16 @@ export function AboutSection() {
         </svg>
         {t('about.repo')}
       </a>
+      <button
+        type="button"
+        onClick={startTour}
+        className="flex w-full items-center justify-between rounded-2xl bg-white/60 px-4 py-3 text-left text-sm font-bold transition hover:bg-white"
+        data-testid="about-tour"
+      >
+        {t('tour.help')}
+        <span aria-hidden="true">?</span>
+      </button>
+      <TipSources />
       <p className="text-xs text-ink-soft">{t('about.madeBy', { name: AUTHOR })}</p>
       <p className="mt-1 text-base font-bold" lang="es" data-testid="dedication">
         {DEDICATION}

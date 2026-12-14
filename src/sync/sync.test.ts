@@ -142,6 +142,93 @@ describe('sync engine', () => {
     expect(await b.repo.getLog('2026-11-12')).toBeUndefined();
   });
 
+  it('saved tips sync encrypted and merge per tip across two devices', async () => {
+    const cloud = new MemoryRemote();
+    const a = device(cloud);
+    const b = device(cloud);
+    await a.engine.sync();
+    await b.engine.sync();
+    await a.repo.saveTip('calm-slow-breathing');
+    await tick();
+    await b.repo.saveTip('food-hydration');
+    await a.engine.sync();
+    await b.engine.sync();
+    await a.engine.sync();
+    for (const d of [a, b])
+      expect((await d.repo.listSavedTips()).map((t) => t.tipId).sort()).toEqual(['calm-slow-breathing', 'food-hydration']);
+    for (const row of cloud.rows.values()) expect(row.ciphertext).not.toContain('calm-slow-breathing');
+    expect([...cloud.rows.values()].filter((r) => r.kind === 'saved_tip')).toHaveLength(2);
+
+    // Unsaving on one device removes it on the other; the other tip stays.
+    await tick();
+    await b.repo.unsaveTip('calm-slow-breathing');
+    await b.engine.sync();
+    await a.engine.sync();
+    expect((await a.repo.listSavedTips()).map((t) => t.tipId)).toEqual(['food-hydration']);
+
+    // Saving it again later wins over the older unsave.
+    await tick();
+    await a.repo.saveTip('calm-slow-breathing');
+    await a.engine.sync();
+    await b.engine.sync();
+    expect((await b.repo.listSavedTips()).map((t) => t.tipId).sort()).toEqual(['calm-slow-breathing', 'food-hydration']);
+  });
+
+  it('before migration 0003, saved tips wait on the device and everything else still syncs', async () => {
+    // A cloud whose kind check doesn't know 'saved_tip' yet (Postgres check_violation).
+    class OldCloud extends MemoryRemote {
+      accepts = false;
+      override async insert(...args: Parameters<MemoryRemote['insert']>) {
+        if (!this.accepts && args[0].some((r) => r.kind === 'saved_tip'))
+          throw Object.assign(new Error('violates check constraint "encrypted_records_kind_check"'), { code: '23514' });
+        return super.insert(...args);
+      }
+    }
+    const cloud = new OldCloud();
+    const a = device(cloud);
+    await a.repo.saveTip('calm-wind-down');
+    await a.repo.upsertLog('2026-11-20', { flow: 'light' });
+    const first = await a.engine.sync();
+    expect(first.pushed).toBe(1); // the day went up
+    expect(await a.db.pending.get('saved_tip:calm-wind-down')).toBeDefined(); // the tip waits
+    expect([...cloud.rows.values()].some((r) => r.kind === 'saved_tip')).toBe(false);
+
+    cloud.accepts = true; // the migration ran
+    await a.engine.sync();
+    expect(await a.db.pending.count()).toBe(0);
+    const b = device(cloud);
+    await b.engine.sync();
+    expect((await b.repo.listSavedTips()).map((t) => t.tipId)).toEqual(['calm-wind-down']);
+  });
+
+  it('a device joining an account uploads the tips it had saved', async () => {
+    const cloud = new MemoryRemote();
+    const a = device(cloud);
+    await a.repo.saveTip('move-balance');
+    await a.engine.sync();
+    const b = device(cloud);
+    await b.engine.sync();
+    expect((await b.repo.listSavedTips()).map((t) => t.tipId)).toEqual(['move-balance']);
+  });
+
+  it('a restored garden takes the account\'s tour state (none = had Petalli before), a new account keeps "not seen yet"', async () => {
+    const cloud = new MemoryRemote();
+    const a = device(cloud);
+    await a.repo.savePrefs({ onboarded: true, mascot: { kind: 'bee' } }); // from before the tour: no tourSeen
+    await a.engine.sync();
+    // Onboarding on a new phone saves tourSeen 0 before signing in to that account.
+    const b = device(cloud);
+    await b.repo.savePrefs({ onboarded: true, tourSeen: 0 });
+    await b.engine.sync();
+    expect((await b.repo.getPrefs())?.tourSeen).toBeUndefined(); // → the toast, not the auto-start
+
+    // A brand-new account: nothing to adopt, the tour still starts.
+    const c = device(new MemoryRemote());
+    await c.repo.savePrefs({ onboarded: true, tourSeen: 0 });
+    await c.engine.sync();
+    expect((await c.repo.getPrefs())?.tourSeen).toBe(0);
+  });
+
   it('recovers when another device writes between pull and push', async () => {
     const cloud = new MemoryRemote();
     const a = device(cloud);

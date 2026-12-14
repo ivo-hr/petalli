@@ -190,6 +190,7 @@ export function CalendarScreen({ data, prefs, today }: Props) {
           onScroll={onScroll}
           aria-describedby="grid-hint"
           data-testid="month-grid"
+          data-tour="calendar-grid"
           style={{ height: VISIBLE_ROWS * ROW_H }}
           className="isolate snap-y snap-mandatory overflow-y-auto overflow-x-hidden px-1 select-none [-webkit-touch-callout:none] [overflow-anchor:none] [scrollbar-width:none] [touch-action:pan-y] [&::-webkit-scrollbar]:hidden"
         >
@@ -247,12 +248,14 @@ export function CalendarScreen({ data, prefs, today }: Props) {
 
       <Legend colors={prefs.phaseColors} showForecast showEvidence={[...data.calendar.values()].some((d) => d.evidence)} />
 
-      <section aria-labelledby="garden-title">
+      <section aria-labelledby="garden-title" data-tour={past.length ? 'garden' : undefined}>
         <h2 id="garden-title" className="mb-2 px-1 text-lg font-extrabold">
           {t('calendar.garden')}
         </h2>
         {past.length === 0 ? (
-          <GlassCard className="text-sm text-ink-soft">{t('calendar.gardenEmpty')}</GlassCard>
+          <GlassCard className="text-sm text-ink-soft" data-tour="garden-empty">
+            {t('calendar.gardenEmpty')}
+          </GlassCard>
         ) : (
           <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
             {past.map((c) => {

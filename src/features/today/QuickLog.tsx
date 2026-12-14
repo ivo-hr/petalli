@@ -53,7 +53,7 @@ export function QuickLog({ today, logs, pins = [] }: { today: IsoDate; logs: rea
     ((todayLog?.[FIELD[item.kind]] as string[] | undefined) ?? []).includes(item.id);
 
   return (
-    <GlassCard className="w-full" data-testid="quick-log">
+    <GlassCard className="w-full" data-testid="quick-log" data-tour="quick-log">
       <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-soft">{t('today.quickFlow')}</h2>
       <div className={`flex flex-wrap gap-2 ${flowScope.className}`} style={flowScope.style}>
         {FLOWS.map((f) => (

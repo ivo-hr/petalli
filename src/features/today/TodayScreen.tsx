@@ -59,6 +59,7 @@ export function TodayScreen({ data, prefs, today }: Props) {
         <>
           <Flower
             className="w-full max-w-[440px] drop-shadow-sm"
+            tour="flower"
             days={timeline}
             loggedDates={loggedDates}
             colors={prefs.phaseColors}
@@ -71,7 +72,9 @@ export function TodayScreen({ data, prefs, today }: Props) {
 
           <GreetingPill phase={current.phase} look={prefs.mascot} now={now} favourites={prefs.favouriteGreetings} cheer={cheer} />
 
-          <PrimaryButton onClick={() => selection.edit(today)}>{t('today.logToday')}</PrimaryButton>
+          <PrimaryButton onClick={() => selection.edit(today)} data-tour="log-today">
+            {t('today.logToday')}
+          </PrimaryButton>
 
           <QuickLog today={today} logs={data.input.logs} pins={prefs.pinnedQuick} />
 
@@ -84,7 +87,7 @@ export function TodayScreen({ data, prefs, today }: Props) {
           )}
 
           {predictions && (
-            <GlassCard className="w-full">
+            <GlassCard className="w-full" data-tour="next-period">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-bold">
                   {t('today.nextPeriod')}
@@ -169,7 +172,7 @@ function Seed({ prefs, stale }: { prefs: Preferences; stale: boolean }) {
   return (
     <>
       <FlowerSeed className="w-full max-w-[320px]" mascot={prefs.mascot} />
-      <GlassCard className="flex w-full flex-col gap-3 text-center">
+      <GlassCard className="flex w-full flex-col gap-3 text-center" data-tour="seed">
         <h2 className="text-xl font-extrabold">{t(stale ? 'today.stale.title' : 'today.seed.title')}</h2>
         <p className="text-ink-soft">{t(stale ? 'today.stale.body' : 'today.seed.body')}</p>
         <input

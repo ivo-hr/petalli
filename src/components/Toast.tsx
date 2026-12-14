@@ -36,6 +36,9 @@ export function showUndo(message: string, undo: () => void | Promise<void>): voi
   showToast(message, { action: { label: 'toast.undo', run: undo } });
 }
 
+/** Is a toast on screen right now? (So a non-urgent one can wait its turn.) */
+export const isToastShowing = (): boolean => current !== null;
+
 export function hideToast(id?: number): void {
   if (id !== undefined && current?.id !== id) return;
   current = null;

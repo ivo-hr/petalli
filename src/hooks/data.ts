@@ -8,7 +8,7 @@ import {
   type CycleModel,
   type EngineInput,
 } from '../domain/engine';
-import type { Preferences } from '../domain/types';
+import type { Preferences, SavedTip } from '../domain/types';
 import { repo } from '../db/repositories';
 
 /** Today's local date; rolls over at midnight. */
@@ -27,6 +27,11 @@ export function useToday(): IsoDate {
 }
 
 /** `undefined` while loading, `null` when no preferences exist yet. */
+/** Saved Wellness tips, newest first (live). */
+export function useSavedTips(): SavedTip[] | undefined {
+  return useLiveQuery(() => repo.listSavedTips(), []);
+}
+
 export function usePrefs(): Preferences | null | undefined {
   return useLiveQuery(async () => (await repo.getPrefs()) ?? null, []);
 }

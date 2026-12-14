@@ -120,6 +120,17 @@ export interface CustomSymptom {
 
 export type PhaseKey = 'menstruation' | 'follicular' | 'ovulation' | 'luteal' | 'late';
 
+/**
+ * A Wellness tip the person kept. Only the id is stored: the text always comes
+ * from the current bundled content, so a corrected tip shows corrected.
+ */
+export interface SavedTip {
+  tipId: string;
+  savedAt: number;
+  /** Last change (for sync: the latest save or unsave wins, per tip). */
+  updatedAt: number;
+}
+
 export const MASCOT_KINDS = [
   'ladybug',
   'bee',
@@ -282,6 +293,12 @@ export interface Preferences {
    * greeting bank with {name}. Each is twice as likely when it fits.
    */
   favouriteGreetings?: string[];
+  /**
+   * Guided tour: the tour version last finished or skipped (or offered, for
+   * people who had the app before the tour). 0 = a new user who hasn't seen
+   * it yet: it starts by itself once. Undefined = had the app before it.
+   */
+  tourSeen?: number;
   /** Pills always shown first in Quick log, as "kind:id" ("mood:calm", "custom:<id>"). */
   pinnedQuick?: string[];
   /** Rough range given during onboarding. Used only as a weak prior. */

@@ -1,5 +1,51 @@
 # Milestone log
 
+## 0.4.0 “churro”: wellness tips and a guided tour from your garden friend (2026-12-14) ✅
+
+* **Decisions (asked):** a fifth tab, Bienestar/Wellness, between Insights and
+  Settings; four tip buttons in one row (Food, Move, Comfort, Calm) and nothing
+  to type; the user's own friend big in the bottom-left corner, cropped from
+  the bust up, talking (mouth opens and closes), bobbing and blinking while
+  each tip types out; steps, options and allergens fold behind More, and
+  at the end of More a calm amber "Safety" fold with the precautions and any
+  "when to get help" note (024 and 112 for low mood); saved tips in their own Dexie table synced as `saved_tip`
+  (migration 0003), included in backups; tip sources limited to pages that
+  were read and whose terms allow it (MedlinePlus in English and Spanish,
+  NCCIH, CDC; no NHS, BEDCA, USDA or A.D.A.M. pages); no nutrient amounts
+  quoted; credits under Settings › About; the low-mood card gives 024 and 112.
+  The mascot may now say general wellness tips (never diagnoses; care notes
+  are a plain card), recorded in ARCHITECTURE §0.
+* **Delivered:** `src/domain/wellness` (types, content tables with 49 tips and
+  21 foods, `derive.ts`, `context.ts`, `pick.ts`, `safety.ts`);
+  `src/features/wellness` (screen, buttons, thread, bubbles with type-out and
+  hold-to-save, the Safety fold, saved-tips button and sheet, lazy content);
+  `MascotBust` and a talking mouth for every species; Dexie v3; `saved_tip`
+  sync with newer kinds uploaded in their own batch; `TipSources` in About.
+* **Tests:** content completeness rules, engine ranking/safety/rotation/
+  determinism, context building, care-card triggers, v2 → v3 migration, saved
+  tips repository, backups and two-device sync (also before 0003 runs),
+  screen behaviour, type-out and talking, layout at 360×640, 390×844 and
+  desktop, all 16 species, Spanish and dark mode, offline from the precache,
+  no outside requests.
+* **Content review:** the owner read all 49 tips in both languages and kept
+  every one.
+* **Guided tour (asked):** 14 stops from the brief, with Insights reworded
+  (estimate accuracy lives on Today); finishing, skipping or being offered it
+  counts as seen; new users get it about 600 ms after reaching Today; people
+  who had Petalli before get a one-time toast; replay from a "?" bubble on
+  Settings or Settings › About. Delivered in `src/features/tour` (steps,
+  spotlight, state, overlay, "?" bubble), `data-tour` markers on the real
+  interface, `Preferences.tourSeen`, the router's `replace` option, and
+  `hooks/motion.ts`. Fixes on the way: the "new" toast waits for an Undo
+  toast; a restored garden adopts the account's tour state. Tests: step
+  engine, keyboard and back button, focus trap and return, no data changes,
+  swipes blocked, fallbacks, triggers, sync adoption; e2e walks every stop at
+  360×640, 390×844 and desktop checking the spotlight and the narrator.
+* **Pending:** iron + vitamin C and magnesium food tips (waiting on a manual
+  check of the NIH fact sheets); the 14 EU allergen groups to be confirmed by
+  hand against Annex II; the "bleeding between periods" card exists but isn't
+  attached to any tip yet.
+
 ## 0.3.4 “bizcocho”: continuous calendar and a bigger garden (2026-12-09) ✅
 
 * **Decisions (asked):** the calendar is one scrolling window of weeks

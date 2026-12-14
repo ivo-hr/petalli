@@ -41,7 +41,7 @@ describe('swipe gestures', () => {
     swipe(main, [100, 300], [300, 310]); // right on the first section: nothing before it
     expect(current()).toHaveAccessibleName('Today');
 
-    for (const name of ['Calendar', 'Insights', 'Settings']) {
+    for (const name of ['Calendar', 'Insights', 'Wellness', 'Settings']) {
       swipe(main, [600, 300], [400, 310]);
       await waitFor(() => expect(current()).toHaveAccessibleName(name));
     }
@@ -50,7 +50,7 @@ describe('swipe gestures', () => {
     expect(window.location.pathname).toBe('/settings');
 
     swipe(main, [300, 300], [500, 300]);
-    await waitFor(() => expect(current()).toHaveAccessibleName('Insights'));
+    await waitFor(() => expect(current()).toHaveAccessibleName('Wellness'));
     expect(screen.getByTestId('screen')).toHaveClass('anim-slide-from-left');
   });
 

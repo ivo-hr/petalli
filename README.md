@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://petalli.netlify.app"><strong>Open Petalli</strong></a> ·
-  v0.3.4 bizcocho · English &amp; Español
+  v0.4.0 churro · English &amp; Español
 </p>
 
 ---
@@ -84,6 +84,33 @@ Optional, encrypted cloud sync lets you use it on more than one device.
   (several moods blend), so the month doubles as a mood record.
 - A cycle summary, cycle-length history, gentle symptom patterns (with
   details on request) and neutral "changes over time".
+
+### 💬 Wellness tips from your garden friend
+- A **Wellness** tab where your own garden friend gives you a tip as a chat
+  bubble: tap **Food**, **Move**, **Comfort** or **Calm**, nothing to type.
+  The friend talks while the tip types out.
+- Tips follow what you logged today (or in the last two days) first, then
+  your estimated phase: cramps and Comfort bring heat or a warm bath, low
+  energy and Move bring something gentle. Each bubble says why it was picked.
+- Every tip is in English and Spanish, links its source (MedlinePlus, NCCIH,
+  CDC), and says when to stop or when to get help. Food tips list allergens
+  and vegan and vegetarian options. No tip diagnoses or promises a cure.
+- Press and hold a tip (or press Enter) to save it; the heart bubble keeps
+  your saved tips, grouped by kind. Saved tips sync encrypted and go into
+  backups.
+- Every tip is written in advance, reviewed by hand and checked against
+  public health sources, ships with the app and is picked on your device.
+  Tips work offline, and choosing them sends nothing anywhere (a small note
+  at the top of the chat says so).
+
+### 🧭 A guided tour
+- The first time you open Petalli, your garden friend shows you around in
+  under a minute: a soft spotlight on each part of the app, with what it does
+  and which gestures work there (tap, hold, swipe, drag).
+- It only points: nothing is logged or changed, and it brings you back to
+  where you were. Skip it any time.
+- Take it again from the **?** bubble at the top of Settings, or from
+  Settings › About.
 
 ### 🐞 Sixteen garden friends
 - Ladybug, bee, caterpillar, butterfly, beetle, snail, frog, dragonfly,
@@ -257,6 +284,7 @@ docs/           architecture, security, cloud setup, milestone log
 | Custom mood faces, mood-tinted calendar, deletable custom symptoms, no zoom when adding a pill | ✅ done (v0.2.10) |
 | Swipe gestures, multi-day editing, pinned pills, undo, offline app, update toast, shortcuts, grouped Settings | ✅ done (v0.3.0 “buñuelo”) |
 | Continuous calendar, six new friends, slot-wheel accessories, accessory colour and football kits, kawaii eyes, custom palette | ✅ done (v0.3.4 bizcocho) |
+| Wellness tips from your garden friend: four buttons, symptom-aware tips with sources and safety notes, saved tips with encrypted sync; a guided tour | ✅ done (v0.4.0 churro) |
 | M7 Production: app lock, persistent storage, performance, accessibility and security audits, cross-browser testing | next |
 
 ## Contact and security

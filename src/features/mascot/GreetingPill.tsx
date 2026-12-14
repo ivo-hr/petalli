@@ -98,6 +98,7 @@ export function GreetingPill({
         favourite ? 'ring-2 ring-[#f9a8c8]' : ''
       }`}
       data-testid="greeting"
+      data-tour="greeting"
       data-favourite={favourite || undefined}
     >
       <span className="shrink-0 rounded-full bg-white/80">

@@ -9,6 +9,7 @@ import {
   type Locale,
   type MascotLook,
   type Preferences,
+  type SavedTip,
 } from '../domain/types';
 import {
   hashInput,
@@ -99,6 +100,7 @@ export function allTables(db: PetalliDB) {
     db.pending,
     db.syncRecords,
     db.syncState,
+    db.savedTips,
   ];
 }
 
@@ -146,6 +148,11 @@ export function createRepositories(db: PetalliDB = defaultDb) {
         await markPending(db, 'prefs', 'prefs');
         return next;
       });
+    },
+
+    /** The guided tour was finished, skipped or offered at this version. */
+    async markTourSeen(version: number): Promise<void> {
+      await this.savePrefs({ tourSeen: version });
     },
 
     /**
@@ -417,14 +424,43 @@ export function createRepositories(db: PetalliDB = defaultDb) {
       });
     },
 
+    /** Saved Wellness tips, newest first. */
+    async listSavedTips(): Promise<SavedTip[]> {
+      return (await db.savedTips.toArray()).sort((a, b) => b.savedAt - a.savedAt);
+    },
+
+    /** Saves a tip (only its id). Saving it again keeps the original save time. */
+    async saveTip(tipId: string, savedAt = Date.now()): Promise<SavedTip> {
+      const now = Date.now();
+      return db.transaction('rw', db.savedTips, db.pending, async () => {
+        const existing = await db.savedTips.get(tipId);
+        const tip: SavedTip = { tipId, savedAt: existing?.savedAt ?? savedAt, updatedAt: now };
+        await db.savedTips.put(tip);
+        await markPending(db, 'saved_tip', tipId);
+        return tip;
+      });
+    },
+
+    /** Unsaves a tip, leaving a tombstone for sync. Returns what was removed (for undo). */
+    async unsaveTip(tipId: string): Promise<SavedTip | undefined> {
+      return db.transaction('rw', db.savedTips, db.pending, async () => {
+        const existing = await db.savedTips.get(tipId);
+        if (!existing) return undefined;
+        await db.savedTips.delete(tipId);
+        await markPending(db, 'saved_tip', tipId, Date.now());
+        return existing;
+      });
+    },
+
     async exportBackup(): Promise<Backup> {
-      const [dailyLogs, cycleEvents, customSymptoms, prefs] = await Promise.all([
+      const [dailyLogs, cycleEvents, customSymptoms, prefs, savedTips] = await Promise.all([
         db.dailyLogs.toArray(),
         db.cycleEvents.toArray(),
         db.customSymptoms.toArray(),
         db.prefs.get('prefs'),
+        db.savedTips.toArray(),
       ]);
-      return createBackup({ dailyLogs, cycleEvents, customSymptoms, prefs: prefs ?? null });
+      return createBackup({ dailyLogs, cycleEvents, customSymptoms, prefs: prefs ?? null, savedTips });
     },
 
     async exportCsv(): Promise<string> {
@@ -444,12 +480,13 @@ export function createRepositories(db: PetalliDB = defaultDb) {
     async restoreBackup(backup: Backup): Promise<void> {
       await db.transaction(
         'rw',
-        [db.dailyLogs, db.cycleEvents, db.customSymptoms, db.prefs, db.modelSnapshots, db.logMeta, db.pending],
+        [db.dailyLogs, db.cycleEvents, db.customSymptoms, db.prefs, db.modelSnapshots, db.logMeta, db.pending, db.savedTips],
         async () => {
-          const [oldLogs, oldEvents, oldCustoms] = await Promise.all([
+          const [oldLogs, oldEvents, oldCustoms, oldSaved] = await Promise.all([
             db.dailyLogs.toArray(),
             db.cycleEvents.toArray(),
             db.customSymptoms.toArray(),
+            db.savedTips.toArray(),
           ]);
           await Promise.all([
             db.dailyLogs.clear(),
@@ -457,6 +494,7 @@ export function createRepositories(db: PetalliDB = defaultDb) {
             db.customSymptoms.clear(),
             db.prefs.clear(),
             db.modelSnapshots.clear(),
+            db.savedTips.clear(),
           ]);
           const now = Date.now();
           const events = backup.cycleEvents.map((e) => ({ ...e, updatedAt: now }));
@@ -485,6 +523,12 @@ export function createRepositories(db: PetalliDB = defaultDb) {
           for (const c of oldCustoms)
             if (!keptCustoms.has(c.id)) await markPending(db, 'custom_symptom', c.id, now);
           if (backup.prefs) await markPending(db, 'prefs', 'prefs');
+          // Saved tips: an older backup without the list leaves no saved tips, like everything else it lacks.
+          const saved = (backup.savedTips ?? []).map((t) => ({ tipId: t.tipId, savedAt: t.savedAt, updatedAt: now }));
+          await db.savedTips.bulkPut(saved);
+          const keptSaved = new Set(saved.map((t) => t.tipId));
+          for (const t of saved) await markPending(db, 'saved_tip', t.tipId);
+          for (const t of oldSaved) if (!keptSaved.has(t.tipId)) await markPending(db, 'saved_tip', t.tipId, now);
         },
       );
     },

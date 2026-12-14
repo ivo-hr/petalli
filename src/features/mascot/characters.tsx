@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import type { MascotKind } from '../../domain/types';
 
 /**
@@ -10,6 +10,12 @@ import type { MascotKind } from '../../domain/types';
  * ids across several mascots on a page always render the same.
  */
 export type FaceMood = 'open' | 'happy' | 'sleeping';
+
+/**
+ * True while the friend is "talking" (the Wellness chat): the mouth opens and
+ * closes. A context, so it reaches every species' <Face> without new props.
+ */
+export const TalkingContext = createContext(false);
 
 export interface CharacterProps {
   tint?: string;
@@ -46,6 +52,19 @@ export function MascotDefs() {
   );
 }
 
+/**
+ * A beak, trunk or snout that squishes while the friend talks (species with
+ * no drawn mouth). Only animates inside a talking figure.
+ */
+function Squish({ talking, children }: { talking: boolean; children: ReactNode }) {
+  const on = useContext(TalkingContext) && talking;
+  return (
+    <g className={on ? 'anim-squish' : undefined} data-testid={on ? 'talking-mouth' : undefined}>
+      {children}
+    </g>
+  );
+}
+
 /** A glossy overlay for any shape: pass the same geometry as children. */
 function Gloss({ children }: { children: ReactNode }) {
   return (
@@ -67,6 +86,8 @@ interface FaceProps {
   mouth?: boolean;
   blush?: boolean;
   blinkDelay?: number;
+  /** Dark eyes-area but a light muzzle (sloth): keep the talking mouth dark. */
+  lightMuzzle?: boolean;
 }
 
 /** Eyes, smile and cheeks. Open eyes blink; happy eyes are ^‿^ like the logo. */
@@ -80,8 +101,11 @@ export function Face({
   mouth = true,
   blush = true,
   blinkDelay = 0,
+  lightMuzzle = false,
 }: FaceProps) {
+  const talking = useContext(TalkingContext) && mood !== 'sleeping' && mouth;
   const line = dark ? '#fff7fb' : INK;
+  const paleMouth = dark && !lightMuzzle;
   const w = 0.66 * s;
   const e = s * EYE;
   const a = s * ARC;
@@ -126,8 +150,21 @@ export function Face({
           <path d={`M ${dx - 1 * a} ${y} q ${1 * a} ${0.9 * a} ${2 * a} 0`} />
         </g>
       )}
+      {talking && (
+        // Open mouth: a soft, rounded triangle (point down), shown in turns with the smile.
+        <path
+          className="talk-open"
+          data-testid="talking-mouth"
+          d={`M ${-0.85 * s} ${mouthY - 0.25 * s} L ${0.85 * s} ${mouthY - 0.25 * s} L 0 ${mouthY + 0.9 * s} Z`}
+          fill={paleMouth ? '#f7c3d5' : '#5b2e45'}
+          stroke={paleMouth ? '#f7c3d5' : '#5b2e45'}
+          strokeWidth={0.55 * s}
+          strokeLinejoin="round"
+        />
+      )}
       {mouth && (
         <path
+          className={talking ? 'talk-closed' : undefined}
           d={
             mood === 'sleeping'
               ? `M ${-0.35 * s} ${mouthY} h ${0.7 * s}`
@@ -467,8 +504,10 @@ function ShellDuck({ tint = '#7fc79a', face, blinkDelay }: CharacterProps) {
         <circle cx={0} cy={-7.4} r={6.2} />
       </Gloss>
       <Face y={-8.7} dx={2.6} mood={face} mouth={false} blinkDelay={blinkDelay} />
-      <ellipse cx={0} cy={-5} rx={2.4} ry={1.3} fill="#ffa24c" />
-      <ellipse cx={-0.6} cy={-5.4} rx={0.9} ry={0.4} fill="white" opacity={0.5} />
+      <Squish talking={face !== 'sleeping'}>
+        <ellipse cx={0} cy={-5} rx={2.4} ry={1.3} fill="#ffa24c" />
+        <ellipse cx={-0.6} cy={-5.4} rx={0.9} ry={0.4} fill="white" opacity={0.5} />
+      </Squish>
     </g>
   );
 }
@@ -562,17 +601,19 @@ function Elephant({ tint = '#a9b7d0', face, blinkDelay }: CharacterProps) {
       </Gloss>
       <Face y={-8.8} dx={2.7} mood={face} mouth={false} blinkDelay={blinkDelay} />
       {/* trunk, curled up at the tip */}
-      <path
-        d="M -1.3 -6 Q -1.5 -1.4 0.2 0.2 Q 1.8 1.4 2.8 0 Q 3.1 -0.9 2.2 -1 Q 1.4 -0.2 0.9 -1 Q 1.2 -3 1.3 -6 Z"
-        fill={tint}
-        stroke="#8d9cb8"
-        strokeWidth={0.4}
-        strokeLinejoin="round"
-      />
-      <g stroke="#8d9cb8" strokeWidth={0.35} strokeLinecap="round" opacity={0.8}>
-        <line x1={-1.1} y1={-3.8} x2={1.1} y2={-3.8} />
-        <line x1={-1} y1={-2.4} x2={1} y2={-2.3} />
-      </g>
+      <Squish talking={face !== 'sleeping'}>
+        <path
+          d="M -1.3 -6 Q -1.5 -1.4 0.2 0.2 Q 1.8 1.4 2.8 0 Q 3.1 -0.9 2.2 -1 Q 1.4 -0.2 0.9 -1 Q 1.2 -3 1.3 -6 Z"
+          fill={tint}
+          stroke="#8d9cb8"
+          strokeWidth={0.4}
+          strokeLinejoin="round"
+        />
+        <g stroke="#8d9cb8" strokeWidth={0.35} strokeLinecap="round" opacity={0.8}>
+          <line x1={-1.1} y1={-3.8} x2={1.1} y2={-3.8} />
+          <line x1={-1} y1={-2.4} x2={1} y2={-2.3} />
+        </g>
+      </Squish>
     </g>
   );
 }
@@ -713,7 +754,7 @@ function Sloth({ tint = '#b89878', face, blinkDelay }: CharacterProps) {
       <Gloss>
         <circle cx={0} cy={-7.4} r={6.6} />
       </Gloss>
-      <Face y={-7.8} dx={2.7} s={0.9} mood={face} dark mouthY={-3.4} blinkDelay={blinkDelay} />
+      <Face y={-7.8} dx={2.7} s={0.9} mood={face} dark lightMuzzle mouthY={-3.4} blinkDelay={blinkDelay} />
       <ellipse cx={0} cy={-4.9} rx={1.1} ry={0.75} fill={patch} />
     </g>
   );

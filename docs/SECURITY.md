@@ -18,6 +18,9 @@ reproduce. You'll get a reply as soon as possible.
   These are special-category health data under GDPR Art. 9.
 * **Derived data:** predictions and model snapshots (kept on the device,
   never synced).
+* **Saved Wellness tips (0.4.0):** which tips someone kept can hint at their
+  symptoms, so they are treated like the rest: stored on the device, and with
+  sync on, uploaded as their own encrypted record kind (`saved_tip`).
 * **With cloud sync on:**
   - the per-account data key;
   - the Supabase session token;
@@ -61,6 +64,7 @@ Push service (Google / Apple / Mozilla / Microsoft) → the device decrypts and 
 | **No third-party scripts or tracking** | All JavaScript is bundled from npm at build time. No analytics or ads. Fonts and the logo are self-hosted. |
 | **Netlify's injected badge is blocked** | On free plans Netlify injects a "HUD" script that builds an iframe with inline JavaScript. The CSP blocks it on purpose: that iframe would be same-origin and could read the app's storage. The only effect is a console warning. |
 | **Other headers** | `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and a `Permissions-Policy` that turns off camera, microphone and geolocation. HSTS comes from Netlify. |
+| **Wellness tips stay on the device** | The tips database ships inside the app and is precached for offline use. Choosing a tip uses only local data; the Wellness screen makes no network requests (an e2e test checks this). Source links open in a new tab with `rel="noopener noreferrer"` and, with `Referrer-Policy: no-referrer`, don't tell those sites anything about Petalli. No CSP change was needed. |
 | **XSS** | React escapes all output. There is no `dangerouslySetInnerHTML`, and notes are rendered as text. |
 | **User control** | Backup (JSON) and CSV export are created on the device. Restore validates untrusted files strictly, and CSV cells are guarded against formula injection. "Delete all my data" wipes every local table and disconnects sync, leaving the cloud copy alone. "Delete cloud copy" and "Delete cloud account" are separate, explicit actions. |
 
@@ -95,7 +99,11 @@ passphrase).** The owner chose this knowingly. Consequences:
 * **Concurrency:** a row is only updated if it is still at the revision this
   device last merged (`where server_rev = …`), so devices never silently
   overwrite each other. Daily logs merge per field; everything else keeps the
-  newest version.
+  newest version (saved tips: per tip, the latest save or unsave).
+* **Record kinds:** the server only accepts known kinds (`daily_log`,
+  `cycle_event`, `custom_symptom`, `prefs`, and `saved_tip` from migration
+  `0003`). Kinds newer than the cloud schema upload in their own batch, so a
+  project that hasn't run a migration yet keeps syncing everything else.
 * **One account per device:** a device is bound to the account it first
   synced with. Signing in with a different Google account never uploads the
   first person's data.

@@ -45,6 +45,7 @@ export function Onboarding({ onLocaleChange }: Props) {
       locale,
       mascot: { kind: mascot },
       typicalCycleLength: range,
+      tourSeen: 0, // a new user: the guided tour starts once, on Today
     });
   };
 
